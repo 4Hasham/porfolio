@@ -147,9 +147,13 @@ export const about = {
 // Gallery: one full-screen panorama of the owner's photographs, flush and softly blended,
 // ordered day to night. Each keeps its own short description.
 export const photos = [
-  { src: '/images/gallery/deosai-river.jpeg', place: 'In the river', meta: 'Deosai', line: 'Afternoon on the plains.', alt: 'Standing in the river with the Deosai ranges behind', focus: '62% center' },
+  { src: '/images/gallery/semari-hike.jpeg', place: 'Into the valley', meta: 'Semari', line: 'Pines all the way down.', alt: 'A green valley of pine forest under blue sky and white clouds', focus: '50% center' },
+  { src: '/images/gallery/deosai-jeep.jpeg', place: 'Wildflowers', meta: 'Deosai', line: 'Blue flowers to the horizon.', alt: 'Blue wildflowers in tall grass with a jeep parked on the Deosai plains', focus: '45% center' },
+  { src: '/images/gallery/haramosh-lake.jpeg', place: 'By the lake', meta: 'Haramosh', line: 'Glacier above, still water below.', alt: 'Sitting on a boulder by a turquoise lake under snowy Haramosh peaks', focus: '50% center' },
+  { src: '/images/gallery/shogran_horse.jpeg', place: 'In the fog', meta: 'Shogran', line: 'A horse out of the mist.', alt: 'A dark horse walking through thick fog in Shogran', focus: '40% center' },
   { src: '/images/gallery/bara-pani.jpeg', place: 'Bara Pani, last light', meta: 'Deosai', line: 'Sunset over the river.', alt: 'Silhouette at the water as the sun breaks through clouds at Bara Pani', focus: '50% center' },
-  { src: '/images/gallery/deosai-night.jpeg', place: 'Camp, past midnight', meta: 'Deosai', line: 'Around midnight at camp.', alt: 'A lone figure under the night sky at a Deosai camp', focus: '45% center' },
+  { src: '/images/gallery/haramosh-1.jpeg', place: 'Moonlit snow', meta: 'Haramosh', line: 'Night, bright as dusk.', alt: 'Snow-covered Haramosh ridge lit by the moon under a blue sky with clouds', focus: '50% center' },
+  { src: '/images/gallery/semari-resort-night.jpeg', place: 'Moon over Semari', meta: 'Semari', line: 'Warm windows, cold sky.', alt: 'A glass-fronted lodge glowing at night beneath a moon behind clouds', focus: '55% center' },
   { src: '/images/gallery/deosai-sky.jpeg', place: 'Milky Way', meta: '4,114 m', line: 'Clear skies at 4,114 m.', alt: 'The Milky Way rising over the Deosai plains', focus: '50% center' },
 ];
 

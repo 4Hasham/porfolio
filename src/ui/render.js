@@ -83,7 +83,7 @@ function renderGallery() {
   document.getElementById('photos').append(h(`
     <header class="gallery__head wrap reveal">
       <p class="eyebrow"><span class="contour" aria-hidden="true"></span>Photographs</p>
-      <h2 class="gallery__title" id="gallery-title">One day in Deosai</h2>
+      <h2 class="gallery__title" id="gallery-title">Up north</h2>
     </header>
     <ol class="pano" aria-label="Photos. Select one to view it full screen.">
       ${photos.map((p, i) => `
