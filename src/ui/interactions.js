@@ -69,13 +69,13 @@ export function initShowcase() {
       const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { load(); io.disconnect(); } }, { rootMargin: '600px 0px' });
       io.observe(f);
     } else load();
-    // The explainer card can fold down to its title, to see the whole house.
-    const card = f.parentElement.querySelector('.showcase__card');
+    // The note over the house can fold down to one line, to see the whole house.
+    const card = f.parentElement.querySelector('.showcase__note');
     const toggle = card?.querySelector('.showcase__toggle');
     toggle?.addEventListener('click', () => {
       const folded = card.classList.toggle('is-folded');
       toggle.setAttribute('aria-expanded', String(!folded));
-      toggle.textContent = folded ? 'What is this?' : 'Hide';
+      toggle.textContent = folded ? 'What’s this?' : 'Hide';
     });
     shield?.addEventListener('click', () => {
       load();

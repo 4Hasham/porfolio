@@ -71,6 +71,8 @@ export const showcase = {
   embed: {
     src: 'https://atomsphere.app/p/VNiTZtH1V6d4O9zzJeAiow',
     title: '2 Storey House in 3D',
+    note: 'A real house atomSphere built from a floorplan. Running right here, not a video.',
+    how: 'Drag to look around. Scroll or pinch to zoom.',
   },
   poster: '/images/atomsphere.jpg',
   facts: [

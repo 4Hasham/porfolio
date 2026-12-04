@@ -14,30 +14,40 @@ const initials = (org) => org.split(/\s+/).map((w) => w[0]).join('').slice(0, 2)
 function renderShowcase() {
   const el = document.getElementById('work');
   const s = showcase;
-  // The live house fills the section; a glass card floats over it to say what it is.
-  // The card only covers its own corner, so the rest of the house stays clickable and draggable.
+  // The intro sits above; the live house below takes a full screen of its own, with a small glass
+  // note hovering over one corner to say what it is. The note only covers its corner, so the rest of
+  // the house stays clickable and draggable.
   el.append(h(`
+    <div class="showcase__inner wrap">
+      <div class="showcase__head reveal">
+        <p class="eyebrow"><span class="contour" aria-hidden="true"></span>What I’m building</p>
+        <h2 class="showcase__title" id="showcase-title">${esc(s.name)}</h2>
+        <p class="showcase__lead">${s.lead.map(esc).join('<br />')}</p>
+        <p class="showcase__sub">${esc(s.sub)}</p>
+        <div class="showcase__actions">
+          <a class="btn btn--primary" href="${s.url}" target="_blank" rel="noopener">Visit atomsphere.app ↗</a>
+          <span class="caption">${esc(s.role)}</span>
+        </div>
+      </div>
+      <dl class="showcase__facts reveal">
+        ${s.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}
+      </dl>
+    </div>
     <div class="showcase__stage">
       <div class="showcase__frame" data-embed="${s.embed.src}" data-title="${esc(s.embed.title)}">
         <img class="showcase__poster" src="${s.poster}" alt="" loading="lazy" />
         <button class="showcase__shield" type="button" aria-label="Explore the 3D house"><span class="showcase__pill">Click to explore</span></button>
       </div>
-      <aside class="showcase__card reveal" aria-labelledby="showcase-title">
-        <div class="showcase__bar">
-          <p class="eyebrow"><span class="contour" aria-hidden="true"></span>What I’m building</p>
-          <button class="showcase__toggle" type="button" aria-expanded="true" aria-controls="showcase-body">Hide</button>
+      <aside class="showcase__note" aria-label="About this demo">
+        <div class="showcase__note-bar">
+          <p class="showcase__note-kicker"><span class="showcase__live" aria-hidden="true"></span>Live demo</p>
+          <button class="showcase__toggle" type="button" aria-expanded="true" aria-controls="showcase-note-body">Hide</button>
         </div>
-        <h2 class="showcase__title" id="showcase-title">${esc(s.name)}</h2>
-        <div class="showcase__body" id="showcase-body">
-          <p class="showcase__lead">${s.lead.map(esc).join('<br />')}</p>
-          <p class="showcase__sub">${esc(s.sub)}</p>
-          <dl class="showcase__facts">
-            ${s.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}
-          </dl>
-          <div class="showcase__actions">
-            <a class="btn btn--primary" href="${s.url}" target="_blank" rel="noopener">Visit atomsphere.app ↗</a>
-            <span class="caption">${esc(s.role)}</span>
-          </div>
+        <div class="showcase__note-body" id="showcase-note-body">
+          <p class="showcase__note-title">${esc(s.embed.title)}</p>
+          <p class="showcase__note-text">${esc(s.embed.note)}</p>
+          <p class="showcase__note-how">${esc(s.embed.how)}</p>
+          <a class="link showcase__note-link" href="${s.embed.src}" target="_blank" rel="noopener">Open full screen ↗</a>
         </div>
       </aside>
     </div>`));
