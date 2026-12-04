@@ -32,11 +32,11 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 
 /* The single ornament: the contour, a cropped corner of a topo map around a summit */
 .contour { display: inline-block; width: 14px; height: 14px; background: var(--blue); -webkit-mask: var(--contour) center / contain no-repeat; mask: var(--contour) center / contain no-repeat; }
-.contour--gold { background: var(--amaltas); }
+.contour--accent { background: var(--accent); }
 .contour-row { height: 16px; background: var(--blue); -webkit-mask: var(--contour-row) left center / 48px 16px repeat-x; mask: var(--contour-row) left center / 48px 16px repeat-x; opacity: .9; }
 
-/* Inline links: blue, an amaltas-gold underline grows on hover */
-.link { color: var(--blue); background: linear-gradient(var(--amaltas), var(--amaltas)) left bottom / 0 2px no-repeat; transition: background-size var(--dur) var(--ease); padding-bottom: 2px; }
+/* Inline links: blue, a terracotta underline grows on hover */
+.link { color: var(--blue); background: linear-gradient(var(--accent), var(--accent)) left bottom / 0 2px no-repeat; transition: background-size var(--dur) var(--ease); padding-bottom: 2px; }
 .link:hover { background-size: 100% 2px; }
 
 /* ---------- Button ---------- */
@@ -106,7 +106,7 @@ a.card:hover { border-color: var(--blue); box-shadow: var(--shadow-hover); trans
 .exp__logo--blank { display: inline-grid; place-items: center; background: var(--surface-3); color: var(--ink-3); font-size: 9px; font-weight: 600; letter-spacing: .02em; }
 .exp__summary { margin-top: var(--space-3); color: var(--ink-2); max-width: 60ch; }
 .exp__metric { text-align: right; font-family: var(--font-display); font-size: 44px; line-height: 50px; color: var(--blue); }
-.exp__now { display: inline-block; margin-bottom: var(--space-1); font-size: 13px; line-height: 20px; font-weight: 600; color: var(--amaltas-ink); }
+.exp__now { display: inline-block; margin-bottom: var(--space-1); font-size: 13px; line-height: 20px; font-weight: 600; color: var(--accent-ink); }
 .exp__metric small { display: block; font-family: var(--font-text); font-size: 13px; line-height: 20px; color: var(--ink-3); }
 
 /* ---------- ProjectCard ---------- */

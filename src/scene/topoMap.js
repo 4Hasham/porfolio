@@ -4,16 +4,17 @@ import * as THREE from 'three';
 // drawn only in lines, with the climb up Trail 5 traced across it.
 // The site's only Three.js scene. Three draw calls; paused when off screen;
 // one still frame under prefers-reduced-motion.
-export function initTopoMap(canvas) {
+export function initTopoMap(canvas, marks) {
   if (!canvas) return;
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
   catch { canvas.closest('.topo')?.classList.add('topo--off'); return; }   // no WebGL: the page still reads fine
+  const stage = canvas.closest('.topo');
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-  camera.position.set(0, 2.55, 1.95); camera.lookAt(0, 0.1, 0.12);
+  camera.position.set(0, 2.55, 1.95); camera.lookAt(0, 0.1, 0.02);
 
   // The land: one ridge running east–west, two summits on it, spurs falling south toward the city.
   const H = (x, z) => {
@@ -68,7 +69,7 @@ export function initTopoMap(canvas) {
   function paint() { const cs = getComputedStyle(document.documentElement);
     const col = (n, d) => new THREE.Color((cs.getPropertyValue(n) || d).trim() || d);
     minorMat.color = col('--ink-3', '#5b6482'); indexMat.color = col('--ink-2', '#3d4766');
-    routeMat.color = col('--blue', '#1d3fa8'); rider.material.color = col('--amaltas', '#e3a20b'); }
+    routeMat.color = col('--blue', '#1d3fa8'); rider.material.color = col('--accent', '#c4532d'); }
   paint();
   new MutationObserver(() => { paint(); if (!raf) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { paint(); if (!raf) draw(); });
@@ -79,16 +80,34 @@ export function initTopoMap(canvas) {
   function size() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   new ResizeObserver(() => { size(); if (!raf) draw(); }).observe(canvas); size();
 
+  // Map marks: HTML labels pinned to points on the map, re-projected every frame so they ride the rotation.
+  const at = { start: curve.getPointAt(0.16), trail: curve.getPointAt(0.46), peak: curve.getPointAt(1) };
+  const pins = marks ? [...marks.querySelectorAll('[data-at]')].map((el) => ({ el, key: el.dataset.at })) : [];
+  const v = new THREE.Vector3();
+  function pin() {
+    if (!pins.length) return;
+    map.updateMatrixWorld();
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    for (const { el, key } of pins) {
+      v.copy(at[key]); v.y += 0.012; map.localToWorld(v); v.project(camera);
+      el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px)`;
+    }
+  }
+
+  // The route draws itself up the hill once, then the summit marker pulses (CSS).
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const LOOP = 9;                                   // seconds: 6 to ride up, 3 at the top
-  let visible = true, raf = 0, t = still ? 6 : 0, last = performance.now();
+  const CLIMB = 2.6;                                // seconds to ride up, once
+  let visible = true, raf = 0, t = still ? CLIMB : 0, last = performance.now(), shown = 0;
   function draw() {
-    const p = Math.min((t % LOOP) / 6, 1), e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+    const p = Math.min(t / CLIMB, 1), e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
     tube.setDrawRange(0, Math.max(1, Math.floor(e * SEG)) * RAD * 6);
     rider.position.copy(curve.getPointAt(e)); rider.position.y += 0.012;
     px += (tx - px) * 0.05; py += (ty - py) * 0.05;
     map.rotation.y = -0.2 + Math.sin(t * 0.12) * 0.25 + px; map.rotation.x = py;
-    renderer.render(scene, camera); }
+    renderer.render(scene, camera);
+    pin();
+    const stageNow = e > 0.999 ? 3 : e > 0.46 ? 2 : 1;   // reveal marks as the route reaches them
+    if (stage && stageNow !== shown) { shown = stageNow; stage.dataset.reached = String(shown); } }
   function frame(now) { t += Math.min(now - last, 50) / 1000; last = now; draw();
     raf = (!still && visible) ? requestAnimationFrame(frame) : 0; }
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible && !still && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }).observe(canvas);

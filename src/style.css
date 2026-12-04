@@ -39,9 +39,31 @@ img.only-dark { display: none; }
 /* ---------- Hero: copy on the left, the map filling the right side to the window edge ---------- */
 .hero { padding: 0; display: block; overflow: hidden; }
 .hero__inner { min-height: calc(100svh - 72px); display: grid; grid-template-rows: 1fr auto; }
-.hero__top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; gap: var(--space-6); min-height: 520px; }
-.hero__copy { align-self: center; padding-block: var(--space-8); }
-.hero__signature { margin-top: var(--space-1); text-align: left; }
+.hero__top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: stretch; gap: var(--space-6); min-height: 520px; }
+.hero__copy { align-self: center; padding-block: var(--space-8); position: relative; z-index: 1; }
+.hero__name { white-space: nowrap; font-size: clamp(56px, 7.4vw, 112px); }
+/* The Urdu signature, in the terracotta accent, writes itself right to left once the page loads. */
+.hero__signature { margin-top: var(--space-2); text-align: left; font-size: clamp(34px, 3.4vw, 46px); line-height: 1.9; color: var(--accent); }
+.js .hero__signature { clip-path: inset(-30% -4% -30% 100%); animation: sign 1.8s cubic-bezier(.45, .05, .35, 1) .5s forwards; }
+@keyframes sign { to { clip-path: inset(-30% -4% -30% 0); } }
+@media (prefers-reduced-motion: reduce) { .js .hero__signature { animation: none; clip-path: none; } }
+
+/* Map marks: labels pinned to the map by the scene (topoMap.js), revealed as the route reaches them */
+.topo__marks { position: absolute; inset: 0; pointer-events: none; }
+.topo__marks > * { position: absolute; left: 0; top: 0; will-change: transform; opacity: 0; transition: opacity .6s var(--ease); }
+.topo__label { font: 600 11px/16px var(--font-text); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; margin: -8px 0 0 16px; }
+.topo__label--trail { margin-left: 22px; color: var(--blue); }
+.topo__label--peak { margin: -8px 0 0 24px; color: var(--ink-2); }
+.topo__dot { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; border: 2px solid var(--blue); background: var(--surface); }
+.topo__pulse { width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 1.5px solid var(--accent); }
+[data-reached] .topo__dot--start, [data-reached] .topo__label--start { opacity: 1; }
+[data-reached="2"] .topo__label--trail, [data-reached="3"] .topo__label--trail { opacity: 1; }
+[data-reached="3"] .topo__label--peak { opacity: 1; }
+[data-reached="3"] .topo__pulse { opacity: 1; animation: pulse 2.4s var(--ease) infinite; }
+@keyframes pulse { from { scale: .3; opacity: .9; } to { scale: 1; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { [data-reached="3"] .topo__pulse { animation: none; scale: .5; opacity: .8; } }
+.topo__coords { position: absolute; right: clamp(20px, 5vw, 64px); bottom: 9%; margin: 0; font: 500 11px/16px var(--font-text); letter-spacing: .12em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.topo--off .topo__marks, .topo--off .topo__coords { display: none; }
 .hero__stage { position: relative; margin: 0 calc(-1 * clamp(20px, 5vw, 64px) - max(0px, (100vw - 1120px - 2 * clamp(20px, 5vw, 64px)) / 2)) 0 0; min-height: 0; }
 .hero__stage .topo__canvas { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
 /* Soft edges, so the map dissolves into the page instead of stopping at a box */
@@ -53,20 +75,58 @@ img.only-dark { display: none; }
 .hero__facts dt { font-size: 13px; line-height: 20px; color: var(--ink-3); }
 .hero__facts dd { margin-top: var(--space-1); font-size: 15px; line-height: 22px; font-weight: 500; color: var(--ink); }
 
-/* ---------- Showcase ---------- */
-.showcase { margin-top: var(--space-9); padding: var(--space-9) 0; }
-.showcase__inner { display: grid; gap: var(--space-7); }
-.showcase__title { font-size: clamp(44px, 7vw, 64px); line-height: 1.06; }
-.showcase__sub { color: var(--ink-3); }
-.showcase .eyebrow, .gallery .eyebrow { display: inline-flex; align-items: center; gap: var(--space-2); }
-.showcase__facts dd { font-size: 24px; line-height: 32px; }
-.showcase__caption .caption { font-family: var(--font-text); }
+/* ---------- Showcase: the live atomSphere house fills the screen, a glass card floats over it ---------- */
+.showcase { margin-top: 0; padding: 0; display: block; background: var(--surface-2); }
+.showcase__stage { position: relative; height: calc(100svh - 72px); min-height: 560px; margin: 0; }
+.showcase__frame { position: absolute; inset: 0; aspect-ratio: auto; min-height: 0; border: 0; border-radius: 0; }
 .showcase__poster { object-position: right center; }
+.showcase__pill { box-shadow: none; }
+.showcase__card {
+  position: absolute; z-index: 3; left: clamp(20px, 5vw, 64px); top: 50%; translate: 0 -50%;
+  width: min(440px, 40vw); display: grid; gap: var(--space-4); padding: var(--space-6);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); border-radius: var(--radius-md);
+}
+.showcase__card.reveal { transform: translateY(12px); }
+.showcase__card.reveal.is-in { transform: none; }
+.showcase__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.showcase .eyebrow { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; }
+.showcase__toggle { border: 1px solid var(--line-strong); border-radius: var(--radius-full); background: transparent; color: var(--ink-2); padding: 2px 12px; font: 500 13px/22px var(--font-text); cursor: pointer; transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+.showcase__toggle:hover { border-color: var(--blue); color: var(--blue); }
+.showcase__title { font-size: clamp(40px, 4.4vw, 56px); line-height: 1.06; }
+.showcase__lead { font-size: 19px; line-height: 28px; }
+.showcase__sub { margin: 0; color: var(--ink-3); }
+.showcase__body { display: grid; gap: var(--space-4); }
+.showcase__facts { grid-template-columns: repeat(3, auto); justify-content: start; }
+.showcase__facts dd { font-size: 19px; line-height: 26px; }
+.showcase__actions { margin-top: var(--space-1); gap: var(--space-3) var(--space-4); }
+.showcase__card.is-folded { gap: var(--space-2); width: auto; top: auto; bottom: var(--space-5); translate: none; padding: var(--space-4) var(--space-5); }
+.showcase__card.is-folded .showcase__body { display: none; }
+.showcase__card.is-folded .showcase__title { font-size: 28px; }
 
 /* ---------- Experience ---------- */
 .exp__logo { background: #fff; padding: 2px; }   /* logos keep their own colours in both themes */
 .exp__logo--blank { background: var(--surface-3); padding: 0; }
 .exp__metric:empty { display: none; }
+
+/* In focus on scroll (interactions.js: initFocusLists). The entry at the middle of the screen is full
+   strength with a terracotta marker; the others step back. Hovering always brings an entry forward. */
+.exp-list > .is-in, .project-grid > .is-in { transition: opacity .45s var(--ease), transform var(--dur-slow) var(--ease); transition-delay: 0s; }
+.has-focus > .is-in:not(.is-focus):not(:hover):not(:focus-visible) { opacity: .38; }
+.exp { position: relative; }
+.exp::before { content: ''; position: absolute; left: calc(-1 * var(--space-5)); top: var(--space-6); bottom: var(--space-6); width: 3px; border-radius: 2px; background: var(--accent); scale: 1 0; transform-origin: top; transition: scale .5s var(--ease); }
+.exp.is-focus::before { scale: 1 1; }
+.exp__role { transition: color .45s var(--ease); }
+.exp.is-focus .exp__role { color: var(--blue); }
+.project__media { outline: 2px solid transparent; outline-offset: 4px; transition: outline-color .45s var(--ease); }
+.project.is-focus .project__media { outline-color: var(--accent); }
+.project.is-focus .project__media img { transform: scale(1.03); }
+.project.is-focus .project__name::after { transform: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .exp-list > .is-in, .project-grid > .is-in, .exp::before, .project__media, .exp__role { transition: none; }
+  .project.is-focus .project__media img { transform: none; }
+}
 
 /* ---------- Projects ---------- */
 .project-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-8) var(--space-6); }
@@ -99,6 +159,18 @@ img.only-dark { display: none; }
 .footer { padding-block: var(--space-10) var(--space-7); display: grid; gap: var(--space-5); }
 .footer__row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 
+/* ---------- One screen per section (desktop) ----------
+   Each section fills the window and the page settles on it as you scroll. "proximity", not "mandatory":
+   it only snaps when you stop near a section's top, so long sections (Experience, Projects) still scroll
+   freely and trackpads, keyboards and anchor links behave normally. Off on phones and short windows. */
+@media (min-width: 861px) and (min-height: 620px) {
+  html { scroll-snap-type: y proximity; scroll-padding-top: 72px; }
+  .hero, .showcase, .section, .gallery, .pano { scroll-snap-align: start; }
+  .section { min-height: calc(100svh - 72px); align-content: center; padding-block: var(--space-9); }
+  .gallery { margin-top: 0; }
+  .pano { height: calc(100svh - 72px); }
+}
+
 /* ---------- Small screens ---------- */
 @media (max-width: 860px) {
   .section { padding-block: var(--space-9) 0; gap: var(--space-6); }
@@ -116,8 +188,16 @@ img.only-dark { display: none; }
   .hero__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-4); }
   .hero__stage { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); }
   .hero__facts > div:nth-child(3) { padding-left: 0; border-left: 0; }
-  .showcase { margin-top: var(--space-6); padding: var(--space-8) 0; }
-  .showcase__frame { min-height: 0; aspect-ratio: 4 / 5; }
+  .topo__coords { right: 20px; bottom: 10%; }
+  .exp::before { left: -12px; }
+  /* Phones: no floating card over a small frame. The card sits above the house as plain text. */
+  .showcase { padding: var(--space-9) 0 0; background: var(--surface-2); }
+  .showcase__stage { height: auto; min-height: 0; display: flex; flex-direction: column-reverse; gap: var(--space-6); }
+  .showcase__frame { position: relative; inset: auto; aspect-ratio: 4 / 5; max-height: 78svh; width: 100%; }
+  .showcase__card { position: static; translate: none; width: auto; margin: 0 clamp(20px, 5vw, 64px); padding: 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .showcase__toggle { display: none; }
+  .showcase__facts { grid-template-columns: repeat(3, auto); gap: 0; }
+  .showcase__facts > div + div { border-top: 0; border-left: 1px solid var(--line); padding-left: var(--space-4); }
   .project-grid, .interest-grid { grid-template-columns: 1fr; }
   .about { grid-template-columns: 1fr; }
   .about__portrait { max-width: 420px; }

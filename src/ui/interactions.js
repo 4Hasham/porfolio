@@ -69,6 +69,14 @@ export function initShowcase() {
       const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { load(); io.disconnect(); } }, { rootMargin: '600px 0px' });
       io.observe(f);
     } else load();
+    // The explainer card can fold down to its title, to see the whole house.
+    const card = f.parentElement.querySelector('.showcase__card');
+    const toggle = card?.querySelector('.showcase__toggle');
+    toggle?.addEventListener('click', () => {
+      const folded = card.classList.toggle('is-folded');
+      toggle.setAttribute('aria-expanded', String(!folded));
+      toggle.textContent = folded ? 'What is this?' : 'Hide';
+    });
     shield?.addEventListener('click', () => {
       load();
       f.classList.add('is-engaged');
@@ -106,4 +114,30 @@ export function initGallery() {
       if (e.key === 'ArrowRight') show(open + 1);
     });
   });
+}
+
+// Experience and Projects: as you scroll, the entry nearest the middle of the screen comes into focus
+// and the rest step back, so every one gets its moment. In the two-column project grid a whole row
+// shares the focus. Nothing dims until the list is actually on screen.
+export function initFocusLists() {
+  const lists = [...document.querySelectorAll('.exp-list, .project-grid')];
+  if (!lists.length) return;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const mid = innerHeight / 2;
+    lists.forEach((list) => {
+      const r = list.getBoundingClientRect();
+      const live = r.top < innerHeight * 0.7 && r.bottom > innerHeight * 0.3;
+      list.classList.toggle('has-focus', live);
+      const items = [...list.children];
+      let best = Infinity;
+      const dist = items.map((it) => { const b = it.getBoundingClientRect(); const d = Math.abs((b.top + b.bottom) / 2 - mid); best = Math.min(best, d); return d; });
+      items.forEach((it, i) => it.classList.toggle('is-focus', live && dist[i] - best < 8));
+    });
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  update();
 }

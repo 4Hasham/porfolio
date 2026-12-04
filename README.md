@@ -1,6 +1,6 @@
 # Portfolio
 
-Hasham Ali's portfolio, built on the "Islamabad" design system: Margalla blue on cool white, a pinch of amaltas gold, Libre Caslon headings, Public Sans text and an Urdu signature. One small Three.js scene: a contour map of the Margalla Hills with a bike route climbing it. No frameworks beyond Vite, just ES modules.
+Hasham Ali's portfolio, built on the "Islamabad" design system: Margalla blue on cool white, a touch of terracotta, Libre Caslon headings, Public Sans text and an Urdu signature. One small Three.js scene: a contour map of the Margalla Hills with a bike route climbing it. No frameworks beyond Vite, just ES modules.
 
 ## Running it
 
