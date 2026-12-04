@@ -13,7 +13,7 @@ export function initTopoMap(canvas) {
   renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-  camera.position.set(0, 3.5, 2.5); camera.lookAt(0, 0.08, 0.06);
+  camera.position.set(0, 2.55, 1.95); camera.lookAt(0, 0.1, 0.12);
 
   // The land: one ridge running east–west, two summits on it, spurs falling south toward the city.
   const H = (x, z) => {
@@ -57,10 +57,10 @@ export function initTopoMap(canvas) {
   const ride = [[0.22, 1.0], [0.06, 0.7], [-0.14, 0.52], [0.0, 0.3], [-0.22, 0.12], [-0.12, -0.08], [-0.3, -0.24], [-0.38, -0.42]];
   const curve = new THREE.CatmullRomCurve3(ride.map(([x, z]) => new THREE.Vector3(x, H(x, z) * Y + 0.012, z)));
   const SEG = 240, RAD = 6;
-  const tube = new THREE.TubeGeometry(curve, SEG, 0.011, RAD, false);
+  const tube = new THREE.TubeGeometry(curve, SEG, 0.0065, RAD, false);
   const routeMat = new THREE.MeshBasicMaterial();
   map.add(new THREE.Mesh(tube, routeMat));
-  const rider = new THREE.Mesh(new THREE.SphereGeometry(0.026, 16, 12), new THREE.MeshBasicMaterial());
+  const rider = new THREE.Mesh(new THREE.SphereGeometry(0.02, 16, 12), new THREE.MeshBasicMaterial());
   map.add(rider);
   scene.add(map);
 

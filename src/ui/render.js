@@ -1,5 +1,5 @@
 // Turns content.js into DOM. Plain functions, no framework.
-import { timeline, showcase, projects, about, photos, interests, contactLinks, skills } from '../content.js';
+import { heroFacts, timeline, showcase, projects, about, photos, interests, contactLinks, skills } from '../content.js';
 import { icons } from './icons.js';
 
 const h = (html) => {
@@ -127,7 +127,13 @@ function renderContact() {
   document.getElementById('year').textContent = new Date().getFullYear();
 }
 
+function renderHeroFacts() {
+  document.getElementById('hero-facts').append(h(heroFacts.map((f) => `
+    <div><dt>${esc(f.label)}</dt><dd>${f.href ? `<a class="link" href="${f.href}">${esc(f.value)}</a>` : esc(f.value)}</dd></div>`).join('')));
+}
+
 export function renderContent() {
+  renderHeroFacts();
   renderShowcase();
   renderTimeline();
   renderProjects();

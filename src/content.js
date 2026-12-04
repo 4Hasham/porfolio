@@ -3,6 +3,14 @@
 //
 // Voice: short and punchy. One idea per sentence. No em dashes, ever.
 
+// The row of quick facts along the bottom of the hero.
+export const heroFacts = [
+  { label: 'Now', value: 'Senior Integrations Engineer, Apex Research' },
+  { label: 'Building', value: 'atomSphere', href: '#work' },
+  { label: 'Certified', value: 'AWS Solutions Architect' },
+  { label: 'Based', value: 'Islamabad, Pakistan' },
+];
+
 export const skills = [
   'Node.js', 'NestJS', 'AWS', 'MongoDB', 'PostgreSQL', 'Redis',
   'GraphQL', 'Docker', 'Linux', 'Socket.IO',
