@@ -63,7 +63,6 @@ export const showcase = {
   embed: {
     src: 'https://atomsphere.app/p/VNiTZtH1V6d4O9zzJeAiow',
     title: '2 Storey House in 3D',
-    caption: '2 storey house',
   },
   poster: '/images/atomsphere.jpg',
   facts: [
