@@ -29,9 +29,9 @@ function renderShowcase() {
       <figure class="showcase__stage reveal">
         <div class="showcase__frame" data-embed="${s.embed.src}" data-title="${esc(s.embed.title)}">
           <img class="showcase__poster" src="${s.poster}" alt="" loading="lazy" />
-          <button class="showcase__play btn btn--primary" type="button">Walk through this house in 3D</button>
+          <button class="showcase__shield" type="button" aria-label="Explore the 3D house"><span class="showcase__pill">Click to explore</span></button>
         </div>
-        <figcaption class="showcase__caption"><span>${esc(s.embed.caption)}</span><span class="caption">Live from atomsphere.app · drag to look around</span></figcaption>
+        <figcaption class="showcase__caption"><span>${esc(s.embed.caption)}</span><span class="caption">Live from atomsphere.app · click, then drag to look around</span></figcaption>
       </figure>
       <dl class="showcase__facts reveal">
         ${s.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}

@@ -51,7 +51,6 @@ img.only-dark { display: none; }
 .showcase__facts dd { font-size: 24px; line-height: 32px; }
 .showcase__caption .caption { font-family: var(--font-text); }
 .showcase__poster { object-position: right center; }
-.showcase__frame::before { background: color-mix(in srgb, var(--surface-2) 72%, transparent); backdrop-filter: blur(2px); }
 
 /* ---------- Experience ---------- */
 .exp__logo { background: #fff; padding: 2px; }   /* logos keep their own colours in both themes */

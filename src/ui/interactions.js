@@ -47,18 +47,33 @@ export function initThemeToggle() {
   label();
 }
 
-// The atomSphere embed loads only on click, so the first paint stays fast.
+// The atomSphere house loads by itself as it nears the screen. A see-through shield sits on top
+// until the first click or tap, so scrolling the page never turns into spinning the house.
 export function initShowcase() {
   document.querySelectorAll('.showcase__frame').forEach((f) => {
-    f.querySelector('.showcase__play')?.addEventListener('click', () => {
-      const i = document.createElement('iframe');
-      i.src = f.dataset.embed;
-      i.title = f.dataset.title;
-      i.allow = 'fullscreen; xr-spatial-tracking';
-      i.allowFullscreen = true;
-      f.replaceChildren(i);
-      f.classList.add('is-live');
-      i.focus();
+    const shield = f.querySelector('.showcase__shield');
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    if (shield && coarse) shield.querySelector('.showcase__pill').textContent = 'Tap to explore';
+    let iframe = null;
+    const load = () => {
+      if (iframe) return;
+      iframe = document.createElement('iframe');
+      iframe.src = f.dataset.embed;
+      iframe.title = f.dataset.title;
+      iframe.allow = 'fullscreen; xr-spatial-tracking';
+      iframe.allowFullscreen = true;
+      iframe.addEventListener('load', () => f.classList.add('is-live'), { once: true });
+      f.prepend(iframe);
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { load(); io.disconnect(); } }, { rootMargin: '600px 0px' });
+      io.observe(f);
+    } else load();
+    shield?.addEventListener('click', () => {
+      load();
+      f.classList.add('is-engaged');
+      shield.remove();
+      iframe.focus();
     });
   });
 }
