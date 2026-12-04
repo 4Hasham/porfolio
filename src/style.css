@@ -60,6 +60,9 @@ img.only-dark { display: none; }
 
 /* ---------- Projects ---------- */
 .project-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-8) var(--space-6); }
+.project-grid > .project:first-child { grid-column: 1 / -1; }   /* the lead project runs full width */
+.project-grid > .project:first-child .project__media { aspect-ratio: 2 / 1; }
+.project-grid > .project:first-child .project__media img { object-position: center; }
 .project__media--logo { display: grid; place-items: center; }
 .project__media--logo img { width: 56%; height: auto; object-fit: contain; object-position: center; }
 .project:hover .project__media--logo img { transform: none; }

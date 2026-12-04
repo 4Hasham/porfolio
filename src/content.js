@@ -75,6 +75,14 @@ export const showcase = {
 
 export const projects = [
   {
+    name: 'atomSphere',
+    tag: 'Own product · Founder and sole developer',
+    description: 'Floorplan in. Walkable 3D house out. AI reads the plan and stages the rooms.',
+    stack: ['React Three Fiber', 'AWS Lambda', 'DynamoDB', 'Modal', 'Hunyuan3D'],
+    image: '/images/atomsphere.jpg',
+    url: 'https://atomsphere.app',
+  },
+  {
     name: 'PMD Weather Portal',
     tag: 'WeatherWalay · Backend lead',
     description: '50+ years of national weather records. One portal.',
