@@ -63,39 +63,25 @@ export function initShowcase() {
   });
 }
 
-// Gallery: an expanding row. Hover or focus opens a panel wide; click opens it full screen.
+// Gallery: one panorama of photos. Click any part to open that photo full screen.
 export function initGallery() {
   document.querySelectorAll('.gallery').forEach((g) => {
-    const panels = [...g.querySelectorAll('.panel')];
-    const cap = g.querySelector('.gallery__caption');
+    const items = [...g.querySelectorAll('.pano__item')];
     const box = g.querySelector('.lightbox');
     let open = 0;
-
-    const activate = (i) => {
-      panels.forEach((p, k) => p.classList.toggle('is-active', k === i));
-      ['.shot__no', '.shot__place', '.shot__meta'].forEach((c) => {
-        cap.querySelector(c).textContent = panels[i].querySelector(`.panel__cap ${c}`).textContent;
-      });
-    };
     const show = (i) => {
-      open = (i + panels.length) % panels.length;
-      const p = panels[open];
-      const im = p.querySelector('img');
+      open = (i + items.length) % items.length;
+      const it = items[open];
+      const im = it.querySelector('img');
       const big = box.querySelector('.lightbox__img');
       big.src = im.src;
       big.alt = im.alt;
-      ['.shot__no', '.shot__place', '.shot__meta'].forEach((c) => {
-        box.querySelector(`.lightbox__cap ${c}`).textContent = p.querySelector(`.panel__cap ${c}`).textContent;
-      });
+      box.querySelector('.lightbox__cap .shot__no').textContent = it.querySelector('.shot__no').textContent;
+      box.querySelector('.lightbox__cap .shot__place').textContent = it.querySelector('.shot__place').textContent;
+      box.querySelector('.lightbox__cap .shot__meta').textContent = it.querySelector('.pano__line').textContent;
       if (!box.open) box.showModal();
     };
-
-    panels.forEach((p, i) => {
-      const btn = p.querySelector('.panel__btn');
-      p.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') activate(i); });
-      btn.addEventListener('focus', () => activate(i));
-      btn.addEventListener('click', () => show(i));
-    });
+    items.forEach((it, i) => it.querySelector('.pano__btn').addEventListener('click', () => show(i)));
     box.querySelector('.lightbox__prev').addEventListener('click', () => show(open - 1));
     box.querySelector('.lightbox__next').addEventListener('click', () => show(open + 1));
     box.querySelector('.lightbox__close').addEventListener('click', () => box.close());

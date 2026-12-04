@@ -129,12 +129,13 @@ export const about = {
   },
 };
 
-// Gallery: the owner's own photographs. Portrait frames; the first one opens wide.
+// Gallery: one full-screen panorama of the owner's photographs, flush and softly blended,
+// ordered day to night. Each keeps its own short description.
 export const photos = [
-  { src: '/images/gallery/deosai-sky.jpeg', place: 'Milky Way, Deosai', meta: '4,114 m', alt: 'The Milky Way rising over the Deosai plains' },
-  { src: '/images/gallery/deosai-night.jpeg', place: 'Camp, past midnight', meta: 'Deosai', alt: 'A lone figure under the night sky at a Deosai camp' },
-  { src: '/images/gallery/bara-pani.jpeg', place: 'Bara Pani, last light', meta: 'Deosai', alt: 'Silhouette at the water as the sun breaks through clouds at Bara Pani' },
-  { src: '/images/gallery/deosai-river.jpeg', place: 'In the river', meta: 'Deosai', alt: 'Standing in the river with the Deosai ranges behind' },
+  { src: '/images/gallery/deosai-river.jpeg', place: 'In the river', meta: 'Deosai', line: 'Cold enough to stop thinking.', alt: 'Standing in the river with the Deosai ranges behind', focus: '62% center' },
+  { src: '/images/gallery/bara-pani.jpeg', place: 'Bara Pani, last light', meta: 'Deosai', line: 'The sun gives up behind the ridge.', alt: 'Silhouette at the water as the sun breaks through clouds at Bara Pani', focus: '50% center' },
+  { src: '/images/gallery/deosai-night.jpeg', place: 'Camp, past midnight', meta: 'Deosai', line: 'Headlamp off. Eyes adjust.', alt: 'A lone figure under the night sky at a Deosai camp', focus: '45% center' },
+  { src: '/images/gallery/deosai-sky.jpeg', place: 'Milky Way', meta: '4,114 m', line: 'Nothing between us and the sky.', alt: 'The Milky Way rising over the Deosai plains', focus: '50% center' },
 ];
 
 export const interests = [
