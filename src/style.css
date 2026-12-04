@@ -76,8 +76,7 @@ img.only-dark { display: none; }
 
 /* ---------- Gallery ---------- */
 .gallery { margin-top: var(--space-10); }
-.gallery__head, .gallery__strip { max-width: none; }
-.lightbox__cap { color: var(--ink); }
+.gallery .eyebrow { width: fit-content; }
 
 /* ---------- Interests ---------- */
 .interest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }

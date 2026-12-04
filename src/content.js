@@ -11,11 +11,12 @@ export const skills = [
 // `logo` is a file in public/images. Without one, `initials` shows on a tile.
 export const timeline = [
   {
-    role: 'Backend Engineer',
+    role: 'Senior Integrations Engineer',
     org: 'Apex Research',
     period: 'Dec 2026 to now',
     current: true,
-    summary: 'Just started. More soon.',
+    summary:
+      'Wiring third-party CRMs, Gmail and more into our in-house CRM. The plumbing behind policy limit research and due diligence for US law firms.',
     logo: '/images/apex-research.svg',
   },
   {
@@ -128,12 +129,12 @@ export const about = {
   },
 };
 
-// Gallery: the owner's own photographs. 3:4 portrait frames.
+// Gallery: the owner's own photographs. Portrait frames; the first one opens wide.
 export const photos = [
-  { src: '/images/gallery/deosai-sky.jpeg', place: 'Milky Way, Deosai', meta: '4,114 m', alt: 'The Milky Way rising over the Deosai plains', w: 400, drop: 0 },
-  { src: '/images/gallery/deosai-night.jpeg', place: 'Camp, past midnight', meta: 'Deosai', alt: 'A lone figure under the night sky at a Deosai camp', w: 300, drop: 112 },
-  { src: '/images/gallery/bara-pani.jpeg', place: 'Bara Pani, last light', meta: 'Deosai', alt: 'Silhouette at the water as the sun breaks through clouds at Bara Pani', w: 360, drop: 36 },
-  { src: '/images/gallery/deosai-river.jpeg', place: 'In the river', meta: 'Deosai', alt: 'Standing in the river with the Deosai ranges behind', w: 280, drop: 150 },
+  { src: '/images/gallery/deosai-sky.jpeg', place: 'Milky Way, Deosai', meta: '4,114 m', alt: 'The Milky Way rising over the Deosai plains' },
+  { src: '/images/gallery/deosai-night.jpeg', place: 'Camp, past midnight', meta: 'Deosai', alt: 'A lone figure under the night sky at a Deosai camp' },
+  { src: '/images/gallery/bara-pani.jpeg', place: 'Bara Pani, last light', meta: 'Deosai', alt: 'Silhouette at the water as the sun breaks through clouds at Bara Pani' },
+  { src: '/images/gallery/deosai-river.jpeg', place: 'In the river', meta: 'Deosai', alt: 'Standing in the river with the Deosai ranges behind' },
 ];
 
 export const interests = [

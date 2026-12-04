@@ -63,51 +63,39 @@ export function initShowcase() {
   });
 }
 
+// Gallery: an expanding row. Hover or focus opens a panel wide; click opens it full screen.
 export function initGallery() {
   document.querySelectorAll('.gallery').forEach((g) => {
-    const strip = g.querySelector('.gallery__strip');
-    const shots = [...g.querySelectorAll('.shot')];
-    const count = g.querySelector('.gallery__count b');
-    const rail = g.querySelector('.gallery__rail span');
+    const panels = [...g.querySelectorAll('.panel')];
+    const cap = g.querySelector('.gallery__caption');
     const box = g.querySelector('.lightbox');
-    const pad = (n) => String(n + 1).padStart(2, '0');
-    let cur = 0;
     let open = 0;
 
-    const nearest = () => {
-      const pos = (s) => s.offsetLeft - shots[0].offsetLeft;   // position within the strip
-      const max = strip.scrollWidth - strip.clientWidth;
-      if (strip.scrollLeft >= max - 2) return shots.length - 1;   // scrolled to the end
-      return shots.reduce((b, s, i) => (Math.abs(pos(s) - strip.scrollLeft) < Math.abs(pos(shots[b]) - strip.scrollLeft) ? i : b), 0);
-    };
-    const sync = () => {
-      cur = nearest();
-      count.textContent = pad(cur);
-      const max = strip.scrollWidth - strip.clientWidth;
-      rail.style.transform = `scaleX(${max > 0 ? 0.08 + 0.92 * (strip.scrollLeft / max) : 1})`;
-    };
-    strip.addEventListener('scroll', sync, { passive: true });
-    sync();
-
-    const go = (i) => {
-      cur = (i + shots.length) % shots.length;
-      strip.scrollTo({ left: shots[cur].offsetLeft - shots[0].offsetLeft, behavior: reduced() ? 'auto' : 'smooth' });
+    const activate = (i) => {
+      panels.forEach((p, k) => p.classList.toggle('is-active', k === i));
+      ['.shot__no', '.shot__place', '.shot__meta'].forEach((c) => {
+        cap.querySelector(c).textContent = panels[i].querySelector(`.panel__cap ${c}`).textContent;
+      });
     };
     const show = (i) => {
-      open = (i + shots.length) % shots.length;
-      const s = shots[open];
-      const im = s.querySelector('img');
+      open = (i + panels.length) % panels.length;
+      const p = panels[open];
+      const im = p.querySelector('img');
       const big = box.querySelector('.lightbox__img');
       big.src = im.src;
       big.alt = im.alt;
       ['.shot__no', '.shot__place', '.shot__meta'].forEach((c) => {
-        box.querySelector(`.lightbox__cap ${c}`).textContent = s.querySelector(c).textContent;
+        box.querySelector(`.lightbox__cap ${c}`).textContent = p.querySelector(`.panel__cap ${c}`).textContent;
       });
       if (!box.open) box.showModal();
     };
 
-    g.querySelectorAll('.gallery__nav .gallery__btn').forEach((b) => b.addEventListener('click', () => go(cur + Number(b.dataset.dir))));
-    shots.forEach((s, i) => s.querySelector('.shot__frame').addEventListener('click', () => show(i)));
+    panels.forEach((p, i) => {
+      const btn = p.querySelector('.panel__btn');
+      p.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') activate(i); });
+      btn.addEventListener('focus', () => activate(i));
+      btn.addEventListener('click', () => show(i));
+    });
     box.querySelector('.lightbox__prev').addEventListener('click', () => show(open - 1));
     box.querySelector('.lightbox__next').addEventListener('click', () => show(open + 1));
     box.querySelector('.lightbox__close').addEventListener('click', () => box.close());

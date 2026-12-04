@@ -80,27 +80,25 @@ function renderAbout() {
 }
 
 function renderGallery() {
-  const n = String(photos.length).padStart(2, '0');
+  const no = (i) => String(i + 1).padStart(2, '0');
+  const first = photos[0];
   document.getElementById('photos').append(h(`
-    <header class="gallery__head">
-      <div class="reveal">
+    <div class="gallery__inner">
+      <header class="gallery__head reveal">
         <p class="eyebrow"><span class="contour" aria-hidden="true"></span>Photographs</p>
         <h2 class="gallery__title" id="gallery-title">Up north, after dark</h2>
-      </div>
-      <div class="gallery__nav">
-        <span class="gallery__count caption"><b>01</b> / ${n}</span>
-        <button class="gallery__btn" type="button" data-dir="-1" aria-label="Previous photo">←</button>
-        <button class="gallery__btn" type="button" data-dir="1" aria-label="Next photo">→</button>
-      </div>
-    </header>
-    <ol class="gallery__strip">
-      ${photos.map((p, i) => `
-      <li class="shot" style="--w:${p.w}px;--drop:${p.drop}px">
-        <button class="shot__frame" type="button" aria-label="Open photo: ${esc(p.place)}"><img src="${p.src}" alt="${esc(p.alt)}" loading="lazy" /></button>
-        <p class="shot__cap"><span class="shot__no">${String(i + 1).padStart(2, '0')}</span><span class="shot__place">${esc(p.place)}</span><span class="shot__meta">${esc(p.meta)}</span></p>
-      </li>`).join('')}
-    </ol>
-    <div class="gallery__rail" aria-hidden="true"><span></span></div>
+      </header>
+      <ol class="gallery__panels" aria-label="Photos. Select one to view it full screen.">
+        ${photos.map((p, i) => `
+        <li class="panel${i === 0 ? ' is-active' : ''}">
+          <button class="panel__btn" type="button" data-i="${i}" aria-label="${no(i)}, ${esc(p.place)}. Open full screen.">
+            <img src="${p.src}" alt="${esc(p.alt)}" loading="lazy" />
+          </button>
+          <p class="panel__cap"><span class="shot__no">${no(i)}</span><span class="shot__place">${esc(p.place)}</span><span class="shot__meta">${esc(p.meta)}</span></p>
+        </li>`).join('')}
+      </ol>
+      <p class="gallery__caption" aria-live="polite"><span class="shot__no">01</span><span class="shot__place">${esc(first.place)}</span><span class="shot__meta">${esc(first.meta)}</span><span class="gallery__hint caption">Hover to look · click for full screen</span></p>
+    </div>
     <dialog class="lightbox" aria-label="Photo viewer">
       <img class="lightbox__img" alt="" />
       <p class="lightbox__cap"><span class="shot__no"></span><span class="shot__place"></span><span class="shot__meta"></span></p>
