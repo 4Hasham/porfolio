@@ -147,18 +147,18 @@ export const about = {
 // Gallery: one full-screen panorama of the owner's photographs, flush and softly blended,
 // ordered day to night. Each keeps its own short description.
 export const photos = [
-  { src: '/images/gallery/deosai-river.jpeg', place: 'In the river', meta: 'Deosai', line: 'Cold enough to stop thinking.', alt: 'Standing in the river with the Deosai ranges behind', focus: '62% center' },
-  { src: '/images/gallery/bara-pani.jpeg', place: 'Bara Pani, last light', meta: 'Deosai', line: 'The sun gives up behind the ridge.', alt: 'Silhouette at the water as the sun breaks through clouds at Bara Pani', focus: '50% center' },
-  { src: '/images/gallery/deosai-night.jpeg', place: 'Camp, past midnight', meta: 'Deosai', line: 'Headlamp off. Eyes adjust.', alt: 'A lone figure under the night sky at a Deosai camp', focus: '45% center' },
-  { src: '/images/gallery/deosai-sky.jpeg', place: 'Milky Way', meta: '4,114 m', line: 'Nothing between us and the sky.', alt: 'The Milky Way rising over the Deosai plains', focus: '50% center' },
+  { src: '/images/gallery/deosai-river.jpeg', place: 'In the river', meta: 'Deosai', line: 'Afternoon on the plains.', alt: 'Standing in the river with the Deosai ranges behind', focus: '62% center' },
+  { src: '/images/gallery/bara-pani.jpeg', place: 'Bara Pani, last light', meta: 'Deosai', line: 'Sunset over the river.', alt: 'Silhouette at the water as the sun breaks through clouds at Bara Pani', focus: '50% center' },
+  { src: '/images/gallery/deosai-night.jpeg', place: 'Camp, past midnight', meta: 'Deosai', line: 'Around midnight at camp.', alt: 'A lone figure under the night sky at a Deosai camp', focus: '45% center' },
+  { src: '/images/gallery/deosai-sky.jpeg', place: 'Milky Way', meta: '4,114 m', line: 'Clear skies at 4,114 m.', alt: 'The Milky Way rising over the Deosai plains', focus: '50% center' },
 ];
 
 export const interests = [
-  { icon: 'bike', label: 'Biking', detail: 'YBR 125G. Margalla Road. 6 a.m.' },
-  { icon: 'glove', label: 'UFC', detail: 'Fight nights are sacred.' },
-  { icon: 'cricket', label: 'Cricket', detail: 'Last over. Against India. Nothing else exists.' },
-  { icon: 'camera', label: 'Photography', detail: 'Dark skies only.' },
-  { icon: 'mountain', label: 'Mountains', detail: 'Where I switch off.' },
+  { icon: 'bike', label: 'Biking', detail: 'YBR 125G, mostly up Margalla Road.' },
+  { icon: 'glove', label: 'UFC', detail: 'Fight-night regular.' },
+  { icon: 'cricket', label: 'Cricket', detail: 'Lifelong fan.' },
+  { icon: 'camera', label: 'Photography', detail: 'Mostly night skies and the Milky Way.' },
+  { icon: 'mountain', label: 'Mountains', detail: 'Where I go to switch off.' },
   { icon: 'gym', label: 'Gym', detail: 'Consistency over size.' },
 ];
 
