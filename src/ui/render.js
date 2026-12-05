@@ -20,7 +20,7 @@ function renderShowcase() {
   el.append(h(`
     <div class="showcase__inner wrap">
       <div class="showcase__head reveal">
-        <p class="eyebrow"><span class="contour" aria-hidden="true"></span>What I’m building</p>
+        <p class="eyebrow">What I’m building</p>
         <h2 class="showcase__title" id="showcase-title">${esc(s.name)}</h2>
         <p class="showcase__lead">${s.lead.map(esc).join('<br />')}</p>
         <p class="showcase__sub">${esc(s.sub)}</p>
@@ -29,7 +29,7 @@ function renderShowcase() {
           <span class="caption">${esc(s.role)}</span>
         </div>
       </div>
-      <p class="showcase__status reveal"><span class="showcase__live" aria-hidden="true"></span>${esc(s.status)}</p>
+      <p class="showcase__status reveal">${esc(s.status)}</p>
     </div>
     <div class="showcase__stage">
       <div class="showcase__frame" data-embed="${s.embed.src}" data-title="${esc(s.embed.title)}">
@@ -38,7 +38,7 @@ function renderShowcase() {
       </div>
       <aside class="showcase__note" aria-label="About atomSphere">
         <div class="showcase__note-bar">
-          <p class="showcase__note-kicker"><span class="showcase__live" aria-hidden="true"></span>${esc(s.note.kicker)}</p>
+          <p class="showcase__note-kicker">${esc(s.note.kicker)}</p>
           <button class="showcase__toggle" type="button" aria-expanded="true" aria-controls="showcase-note-body">Hide</button>
         </div>
         <div class="showcase__note-body" id="showcase-note-body">
@@ -94,7 +94,7 @@ function renderGallery() {
   const no = (i) => String(i + 1).padStart(2, '0');
   document.getElementById('photos').append(h(`
     <header class="gallery__head wrap reveal">
-      <p class="eyebrow"><span class="contour" aria-hidden="true"></span>Photographs</p>
+      <p class="eyebrow">Photographs</p>
       <h2 class="gallery__title" id="gallery-title">Up north</h2>
     </header>
     <ol class="pano" aria-label="Photos. Select one to view it full screen.">

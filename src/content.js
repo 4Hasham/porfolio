@@ -73,7 +73,7 @@ export const showcase = {
     title: '2 Storey House in 3D',
   },
   poster: '/images/atomsphere.jpg',
-  // One line under the intro, with a flickering live dot
+  // One line under the intro
   status: 'Live now. Built solo, from the first line to launch.',
   // The glass note hovering over the live house: it pitches atomSphere, not the house
   note: {
