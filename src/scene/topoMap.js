@@ -78,7 +78,11 @@ export function initTopoMap(canvas, marks) {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { paint(); if (!raf) draw(); });
 
   let px = 0, py = 0, tx = 0, ty = 0;
-  addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect();
+  // Hovering a trail marker holds the map still, so the marker doesn't drift out from under the pointer.
+  let hold = false;
+  marks?.addEventListener('pointerover', (e) => { hold = !!e.target.closest('.topo__chip'); });
+  marks?.addEventListener('pointerout', (e) => { if (!e.relatedTarget?.closest?.('.topo__chip')) hold = false; });
+  addEventListener('pointermove', (e) => { if (hold) return; const r = canvas.getBoundingClientRect();
     tx = ((e.clientX - r.left) / r.width - 0.5) * 0.35; ty = ((e.clientY - r.top) / r.height - 0.5) * 0.12; });
   function size() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   new ResizeObserver(() => { size(); if (!raf) draw(); }).observe(canvas); size();
@@ -100,27 +104,30 @@ export function initTopoMap(canvas, marks) {
     if (!pins.length) return;
     map.updateMatrixWorld();
     const w = canvas.clientWidth, h = canvas.clientHeight;
+    const box = canvas.getBoundingClientRect(), room = Math.min(innerWidth, box.right) - box.left - 300;
     for (const { el, at } of pins) {
       v.copy(at); v.y += 0.012; map.localToWorld(v); v.project(camera);
-      el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px)`;
+      const x = ((v.x + 1) / 2) * w;
+      el.style.transform = `translate(${x}px, ${((1 - v.y) / 2) * h}px)`;
+      if (el.classList.contains('topo__chip')) el.classList.toggle('is-left', x > room);   // no room on the right: the hint opens to the left
     }
   }
 
   // The route draws itself up the hill once; the years fade in as it reaches them.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const CLIMB = 4.2;                                // seconds to ride up, once
-  let visible = true, raf = 0, t = still ? CLIMB : 0, last = performance.now();
+  let visible = true, raf = 0, t = still ? CLIMB : 0, sway = t, last = performance.now();
   function draw() {
     const p = Math.min(t / CLIMB, 1), e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
     tube.setDrawRange(0, Math.max(1, Math.floor(e * SEG)) * RAD * 6);
     rider.position.copy(curve.getPointAt(e)); rider.position.y += 0.012;
     px += (tx - px) * 0.05; py += (ty - py) * 0.05;
-    map.rotation.y = -0.2 + Math.sin(t * 0.12) * 0.25 + px; map.rotation.x = py;
+    map.rotation.y = -0.2 + Math.sin(sway * 0.12) * 0.25 + px; map.rotation.x = py;
     renderer.render(scene, camera);
     pin();
     for (const p of pins) { const on = e >= p.u - 0.005; if (on !== p.on) { p.on = on; p.el.classList.toggle('is-on', on); } }
     if (stage && e > 0.999 && !stage.dataset.reached) stage.dataset.reached = 'top'; }
-  function frame(now) { t += Math.min(now - last, 50) / 1000; last = now; draw();
+  function frame(now) { const dt = Math.min(now - last, 50) / 1000; t += dt; if (!hold) sway += dt; last = now; draw();
     raf = (!still && visible) ? requestAnimationFrame(frame) : 0; }
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible && !still && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }).observe(canvas);
   if (still) draw(); else raf = requestAnimationFrame(frame);
