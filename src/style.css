@@ -102,10 +102,13 @@ img.only-dark { display: none; }
 .showcase__toggle:hover { background: var(--blue); color: var(--on-blue); }
 .showcase__toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .showcase__toggle span { display: block; transition: transform .6s cubic-bezier(.65, 0, .35, 1); }
-/* Tucked away: the blob slides into the left edge, leaving a round nub with the button on it. */
-.showcase__note.is-folded { transform: translateX(calc(-100% + 56px)); }
+/* Tucked away: the blob slides fully off the left edge. */
+.showcase__note::before, .showcase__note::after { transition: opacity .3s var(--ease); }
+.showcase__note.is-folded { transform: translateX(-100%); }
+.showcase__note.is-folded::before, .showcase__note.is-folded::after { opacity: 0; }
 .showcase__note.is-folded .showcase__note-body { opacity: 0; pointer-events: none; }
-.showcase__note.is-folded .showcase__toggle { right: 8px; }
+/* Only the button stays, just inside the left edge, to bring the note back */
+.showcase__note.is-folded .showcase__toggle { right: -56px; bottom: auto; top: var(--space-5); }
 .showcase__note.is-folded .showcase__toggle span { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .showcase__note, .showcase__toggle, .showcase__toggle span, .showcase__note-body { transition: none; } }
 
@@ -218,7 +221,7 @@ html.lenis { scroll-behavior: auto; scroll-snap-type: none; }
   .showcase__note-title { font-size: 21px; line-height: 27px; }
   .showcase__note-text { font-size: 14px; line-height: 20px; }
   .showcase__note-cta { padding-block: 8px; font-size: 14px; }
-  .showcase__note.is-folded { transform: translateX(calc(-100% + 48px)); }
+  .showcase__note.is-folded .showcase__toggle { right: -52px; top: var(--space-3); }
   .project-grid, .interest-grid { grid-template-columns: 1fr; }
   .about { grid-template-columns: 1fr; }
   .about__portrait { max-width: 420px; }
