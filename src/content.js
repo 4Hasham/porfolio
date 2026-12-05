@@ -26,7 +26,7 @@ export const journey = [
   { x: 0.02, z: 0.38, rise: 0.10, year: '2024', icon: 'medal', when: 'Mar 2024', hint: 'Gold medal at convocation' },
   { x: -0.16, z: 0.30, rise: -0.17 },
   { x: -0.05, z: 0.19 },
-  { x: 0.14, z: 0.10, rise: 0.24, year: '2025', icon: 'dome', when: 'Feb 2025', hint: 'Umrah with my family' },
+  { x: 0.14, z: 0.10, rise: 0.24, year: '2025', icon: 'crescent', when: 'Feb 2025', hint: 'Umrah with my family' },
   { x: 0.21, z: -0.02, icon: 'bike', when: 'May 2025', hint: 'First bike, and the trips after' },
   { x: 0.04, z: -0.10 },
   { x: -0.14, z: -0.07, rise: -0.05, logo: '/images/cesvi-mark.png', when: 'Oct 2025 to Jan 2026', hint: 'In Karachi with CESVI' },
