@@ -2,8 +2,8 @@
 // however hard it was. Lenis only does the gliding (scrollTo); the wheel itself is handled here.
 //
 // - A "step" is a section (hero, atomSphere intro, the live house, Experience, Projects, About, gallery,
-//   Off the clock, Contact). Sections taller than the window (Experience, Projects) are walked through
-//   a screen at a time, so nothing in them is skipped.
+//   Off the clock, Contact). In Experience and Projects every entry is its own step, landing with that
+//   entry in the middle of the screen (in focus), so a swipe never skips past one.
 // - Trackpads keep sending a long tail of momentum after the fingers lift. That tail is recognised and
 //   ignored, so it never triggers a second step. A fresh swipe (a pause, or deltas rising again) does.
 // - Keys: PageUp/PageDown, Space, arrows, Home/End do the same.
@@ -13,6 +13,7 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
 const NAV = 72;
+const ITEMS = { '#experience': '.exp', '#projects': '.project' };
 const SECTIONS = ['#top', '#work', '.showcase__stage', '#experience', '#projects', '#about', '.pano', '#interests', '#contact'];
 const DURATION = 0.85;   // seconds per step
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -38,18 +39,32 @@ export function initSmoothScroll() {
       const top = i === 0 ? 0 : Math.round(r.top + y - NAV);
       out.push(top);
       const end = Math.round(r.bottom + y - innerHeight);   // its bottom edge at the bottom of the window
-      if (end > top + 40) {                                  // taller than the window: a screen at a time
+      if (end <= top + 40) return;                           // fits on one screen: one stop is enough
+      const items = ITEMS[q] ? [...el.querySelectorAll(ITEMS[q])] : [];
+      if (items.length) {
+        // A list (Experience, Projects): one stop per entry, with that entry in the middle of the screen,
+        // which is also where the focus highlight sits. Entries side by side share a stop.
+        // The last entries may sit past the section's end; the next section just peeks in below them.
+        items.forEach((it, n) => {
+          const b = it.getBoundingClientRect();
+          const mid = Math.round((b.top + b.bottom) / 2 + y - NAV - view / 2);
+          if (n === 0 && mid - top < view * 0.35) return;   // first entry already in focus at the section's top
+          if (mid > top + 60) out.push(mid);
+        });
+        return;
+      } else {
         for (let p = top + Math.round(view * 0.85); p < end - view * 0.25; p += Math.round(view * 0.85)) out.push(p);
-        out.push(end);
       }
+      out.push(end);
     });
     out.push(max);
-    return [...new Set(out.map((v) => Math.max(0, Math.min(v, max))))].sort((a, b) => a - b);
+    const sorted = out.map((v) => Math.max(0, Math.min(v, max))).sort((a, b) => a - b);
+    return sorted.filter((v, i) => i === 0 || v - sorted[i - 1] > 60);   // no near-duplicate stops
   };
 
   let moving = false;
   const step = (dir) => {
-    const list = stops(), y = lenis.animatedScroll ?? scrollY;
+    const list = stops(), y = scrollY;
     const to = dir > 0 ? list.find((v) => v > y + 4) : [...list].reverse().find((v) => v < y - 4);
     if (to == null) return;
     moving = true;

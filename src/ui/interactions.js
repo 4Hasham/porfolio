@@ -118,12 +118,12 @@ export function initGallery() {
       if (e.key === 'ArrowRight') show(open + 1);
     });
 
-    // A few moments after the strip settles on screen it starts drifting right, very slowly.
+    // Just after the strip settles on screen it starts drifting right, slowly.
     // It pauses under the pointer, stops for good once you scroll it yourself, and rests at the end.
     // Phones stack the photos vertically, so there is nothing to drift there.
     const pano = g.querySelector('.pano');
     if (!pano || reduced() || !('IntersectionObserver' in window)) return;
-    const SPEED = 16;                      // px per second
+    const SPEED = 22;                      // px per second
     let on = false, hover = false, stopped = false, timer = 0, raf = 0, last = 0, x = 0, set = 0;
     const wide = () => pano.scrollWidth - pano.clientWidth > 4;
     const tick = (now) => {
@@ -140,7 +140,7 @@ export function initGallery() {
     new IntersectionObserver(([en]) => {
       clearTimeout(timer);
       on = en.intersectionRatio > 0.85;
-      if (on) timer = setTimeout(go, 1600);
+      if (on) timer = setTimeout(go, 450);
     }, { threshold: [0, 0.85, 1] }).observe(pano);
     pano.addEventListener('pointerenter', () => { hover = true; });
     pano.addEventListener('pointerleave', () => { hover = false; if (on) go(); });
