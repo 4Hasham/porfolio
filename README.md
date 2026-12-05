@@ -1,6 +1,6 @@
 # Portfolio
 
-Hasham Ali's portfolio, built on the "Islamabad" design system: Margalla blue on cool white, a touch of terracotta, Libre Caslon headings, Public Sans text and an Urdu signature. One small Three.js scene: a contour map of the Margalla Hills with a bike route climbing it. No frameworks beyond Vite, just ES modules.
+Hasham Ali's portfolio, built on the "Islamabad" design system: Margalla blue on cool white, a touch of terracotta, Libre Caslon headings, Public Sans text and an Urdu signature. One small Three.js scene: a contour map of the Margalla Hills with the road so far climbing it as a trail. No frameworks beyond Vite, just ES modules.
 
 ## Running it
 
@@ -27,7 +27,7 @@ src/
     tokens.css           Colour, spacing, radius and font tokens (light + dark)
     components.css       Design-system components: buttons, rows, cards, gallery, showcase
   scene/
-    topoMap.js           The only Three.js scene: Margalla contours + Trail 5 route
+    topoMap.js           The only Three.js scene: Margalla contours + the journey trail (content.js)
   ui/
     render.js            Turns content.js into DOM
     interactions.js      Nav, theme toggle, atomSphere embed (click to load), photo gallery

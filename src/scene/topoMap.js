@@ -1,7 +1,8 @@
 import * as THREE from 'three';
+import { journey } from '../content.js';
 
 // Margalla contours: a stylised topographic map of the hills behind Islamabad,
-// drawn only in lines, with the climb up Trail 5 traced across it.
+// drawn only in lines, with the road so far (content.js: journey) traced up it as a trail.
 // The site's only Three.js scene. Three draw calls; paused when off screen;
 // one still frame under prefers-reduced-motion.
 export function initTopoMap(canvas, marks) {
@@ -24,7 +25,9 @@ export function initTopoMap(canvas, marks) {
                 + 0.3 * Math.exp(-((x - 0.55) ** 2 + (z + 0.2) ** 2) / 0.05);
     const spurs = 0.1 * Math.sin(x * 8.5 + z * 1.5) * Math.exp(-((z - ridgeZ - 0.35) ** 2) / 0.08);
     const slope = 0.32 * (1 - (z + 1.2) / 2.4) + 0.05 * Math.sin(x * 4.1 + z * 3.2);   // foothills rising from the city
-    return 0.8 * ridge + peaks + spurs + slope + 0.02 * Math.sin(x * 11) * Math.sin(z * 9);
+    let marks = 0;   // the journey bends the land: small peaks and hollows under some of its points
+    for (const p of journey) if (p.rise) marks += p.rise * Math.exp(-((x - p.x) ** 2 + (z - p.z) ** 2) / 0.0035);
+    return 0.8 * ridge + peaks + spurs + slope + marks + 0.02 * Math.sin(x * 11) * Math.sin(z * 9);
   };
   const Y = 0.42, R = 1.12, N = 150, X0 = -1.2, X1 = 1.2;
   const f = new Float32Array((N + 1) * (N + 1));
@@ -54,10 +57,10 @@ export function initTopoMap(canvas, marks) {
   const map = new THREE.Group();
   map.add(new THREE.LineSegments(lines(minor), minorMat), new THREE.LineSegments(lines(index), indexMat));
 
-  // The route: from the city edge up Trail 5 to the ridge, as a thin tube so it reads over the lines.
-  const ride = [[0.22, 1.0], [0.06, 0.7], [-0.14, 0.52], [0.0, 0.3], [-0.22, 0.12], [-0.12, -0.08], [-0.3, -0.24], [-0.38, -0.42]];
-  const curve = new THREE.CatmullRomCurve3(ride.map(([x, z]) => new THREE.Vector3(x, H(x, z) * Y + 0.012, z)));
-  const SEG = 240, RAD = 6;
+  // The route, as a thin tube so it reads over the lines.
+  // The trail: through every journey point, from the bottom of the map to the summit.
+  const curve = new THREE.CatmullRomCurve3(journey.map(({ x, z }) => new THREE.Vector3(x, H(x, z) * Y + 0.012, z)), false, 'centripetal');
+  const SEG = 480, RAD = 6;
   const tube = new THREE.TubeGeometry(curve, SEG, 0.0065, RAD, false);
   const routeMat = new THREE.MeshBasicMaterial();
   map.add(new THREE.Mesh(tube, routeMat));
@@ -81,23 +84,32 @@ export function initTopoMap(canvas, marks) {
   new ResizeObserver(() => { size(); if (!raf) draw(); }).observe(canvas); size();
 
   // Map marks: HTML labels pinned to points on the map, re-projected every frame so they ride the rotation.
-  const at = { start: curve.getPointAt(0.16), trail: curve.getPointAt(0.46), peak: curve.getPointAt(1) };
-  const pins = marks ? [...marks.querySelectorAll('[data-at]')].map((el) => ({ el, key: el.dataset.at })) : [];
+  // Each labelled point, and how far along the trail it sits (0 to 1), so it shows as the line arrives.
+  const n = journey.length - 1;
+  const along = journey.map((_, i) => {
+    const target = curve.getPoint(i / n);
+    let best = 0, bd = Infinity;
+    for (let k = 0; k <= 400; k++) { const d = curve.getPointAt(k / 400).distanceToSquared(target); if (d < bd) { bd = d; best = k / 400; } }
+    return best;
+  });
+  const pins = marks ? [...marks.querySelectorAll('[data-wp]')].map((el) => {
+    const i = +el.dataset.wp; return { el, at: curve.getPoint(i / n), u: along[i] };
+  }) : [];
   const v = new THREE.Vector3();
   function pin() {
     if (!pins.length) return;
     map.updateMatrixWorld();
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    for (const { el, key } of pins) {
-      v.copy(at[key]); v.y += 0.012; map.localToWorld(v); v.project(camera);
+    for (const { el, at } of pins) {
+      v.copy(at); v.y += 0.012; map.localToWorld(v); v.project(camera);
       el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px)`;
     }
   }
 
-  // The route draws itself up the hill once, then the summit marker pulses (CSS).
+  // The route draws itself up the hill once; the years fade in as it reaches them.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const CLIMB = 2.6;                                // seconds to ride up, once
-  let visible = true, raf = 0, t = still ? CLIMB : 0, last = performance.now(), shown = 0;
+  const CLIMB = 4.2;                                // seconds to ride up, once
+  let visible = true, raf = 0, t = still ? CLIMB : 0, last = performance.now();
   function draw() {
     const p = Math.min(t / CLIMB, 1), e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
     tube.setDrawRange(0, Math.max(1, Math.floor(e * SEG)) * RAD * 6);
@@ -106,8 +118,8 @@ export function initTopoMap(canvas, marks) {
     map.rotation.y = -0.2 + Math.sin(t * 0.12) * 0.25 + px; map.rotation.x = py;
     renderer.render(scene, camera);
     pin();
-    const stageNow = e > 0.999 ? 3 : e > 0.46 ? 2 : 1;   // reveal marks as the route reaches them
-    if (stage && stageNow !== shown) { shown = stageNow; stage.dataset.reached = String(shown); } }
+    for (const p of pins) { const on = e >= p.u - 0.005; if (on !== p.on) { p.on = on; p.el.classList.toggle('is-on', on); } }
+    if (stage && e > 0.999 && !stage.dataset.reached) stage.dataset.reached = 'top'; }
   function frame(now) { t += Math.min(now - last, 50) / 1000; last = now; draw();
     raf = (!still && visible) ? requestAnimationFrame(frame) : 0; }
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible && !still && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }).observe(canvas);

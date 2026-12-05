@@ -11,6 +11,29 @@ export const heroFacts = [
   { label: 'Based', value: 'Islamabad, Pakistan' },
 ];
 
+// The hero trail: the road so far, drawn up the hills. Each point is a spot on the map (x, z run
+// from -1.2 to 1.2; the summit is top left). Only a few years are marked, and they show as the line
+// reaches them. `rise` bends the land under a point: positive builds a small peak, negative a hollow.
+// The shape says the rest.
+export const journey = [
+  { x: 0.27, z: 0.80, year: '2016' },
+  { x: 0.15, z: 0.79 },
+  { x: 0.03, z: 0.74, year: '2020' },
+  { x: -0.10, z: 0.67 },
+  { x: -0.02, z: 0.58, year: '2023' },
+  { x: 0.16, z: 0.48 },
+  { x: 0.02, z: 0.38, rise: 0.10, year: '2024' },
+  { x: -0.16, z: 0.30, rise: -0.17 },
+  { x: -0.05, z: 0.19 },
+  { x: 0.14, z: 0.10, rise: 0.24, year: '2025' },
+  { x: 0.21, z: -0.02 },
+  { x: 0.04, z: -0.10 },
+  { x: -0.14, z: -0.07, rise: -0.05 },
+  { x: -0.25, z: -0.19 },
+  { x: -0.19, z: -0.31 },
+  { x: -0.38, z: -0.42, year: 'Now' },
+];
+
 export const skills = [
   'Node.js', 'NestJS', 'AWS', 'MongoDB', 'PostgreSQL', 'Redis',
   'GraphQL', 'Docker', 'Linux', 'Socket.IO',

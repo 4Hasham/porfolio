@@ -1,5 +1,5 @@
 // Turns content.js into DOM. Plain functions, no framework.
-import { heroFacts, timeline, showcase, projects, about, photos, interests, contactLinks, skills } from '../content.js';
+import { heroFacts, journey, timeline, showcase, projects, about, photos, interests, contactLinks, skills } from '../content.js';
 import { icons } from './icons.js';
 
 const h = (html) => {
@@ -137,6 +137,14 @@ function renderContact() {
   document.getElementById('year').textContent = new Date().getFullYear();
 }
 
+function renderJourney() {
+  const el = document.getElementById('topo-marks');
+  if (!el) return;
+  el.append(h(journey.map((p, i) => (p.year ? `
+    ${i < journey.length - 1 ? `<span class="topo__dot" data-wp="${i}"></span>` : ''}
+    <span class="topo__label" data-wp="${i}">${esc(p.year)}</span>` : '')).join('')));
+}
+
 function renderHeroFacts() {
   document.getElementById('hero-facts').append(h(heroFacts.map((f) => `
     <div><dt>${esc(f.label)}</dt><dd>${f.href ? `<a class="link" href="${f.href}">${esc(f.value)}</a>` : esc(f.value)}</dd></div>`).join('')));
@@ -144,6 +152,7 @@ function renderHeroFacts() {
 
 export function renderContent() {
   renderHeroFacts();
+  renderJourney();
   renderShowcase();
   renderTimeline();
   renderProjects();

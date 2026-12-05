@@ -48,22 +48,14 @@ img.only-dark { display: none; }
 @keyframes sign { to { clip-path: inset(-30% -4% -30% 0); } }
 @media (prefers-reduced-motion: reduce) { .js .hero__signature { animation: none; clip-path: none; } }
 
-/* Map marks: labels pinned to the map by the scene (topoMap.js), revealed as the route reaches them */
+/* Map marks: the years along the trail, pinned to the map by the scene (topoMap.js), each fading in as
+   the line reaches it. */
 .topo__marks { position: absolute; inset: 0; pointer-events: none; }
 .topo__marks > * { position: absolute; left: 0; top: 0; will-change: transform; opacity: 0; transition: opacity .6s var(--ease); }
-.topo__label { font: 600 11px/16px var(--font-text); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; margin: -8px 0 0 16px; }
-.topo__label--trail { margin-left: 22px; color: var(--blue); }
-.topo__label--peak { margin: -8px 0 0 24px; color: var(--ink-2); }
+.topo__marks > .is-on { opacity: 1; }
+.topo__label { font: 600 12px/16px var(--font-text); letter-spacing: .08em; color: var(--ink-2); white-space: nowrap; margin: -8px 0 0 14px; font-variant-numeric: tabular-nums; }
 .topo__dot { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; border: 2px solid var(--blue); background: var(--surface); }
-.topo__pulse { width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 1.5px solid var(--accent); }
-[data-reached] .topo__dot--start, [data-reached] .topo__label--start { opacity: 1; }
-[data-reached="2"] .topo__label--trail, [data-reached="3"] .topo__label--trail { opacity: 1; }
-[data-reached="3"] .topo__label--peak { opacity: 1; }
-[data-reached="3"] .topo__pulse { opacity: 1; animation: pulse 2.4s var(--ease) infinite; }
-@keyframes pulse { from { scale: .3; opacity: .9; } to { scale: 1; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { [data-reached="3"] .topo__pulse { animation: none; scale: .5; opacity: .8; } }
-.topo__coords { position: absolute; right: clamp(20px, 5vw, 64px); bottom: 9%; margin: 0; font: 500 11px/16px var(--font-text); letter-spacing: .12em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.topo--off .topo__marks, .topo--off .topo__coords { display: none; }
+.topo--off .topo__marks { display: none; }
 .hero__stage { position: relative; margin: 0 calc(-1 * clamp(20px, 5vw, 64px) - max(0px, (100vw - 1120px - 2 * clamp(20px, 5vw, 64px)) / 2)) 0 0; min-height: 0; }
 .hero__stage .topo__canvas { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
 /* Soft edges, so the map dissolves into the page instead of stopping at a box */
@@ -218,7 +210,6 @@ html.lenis { scroll-behavior: auto; scroll-snap-type: none; }
   .hero__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-4); }
   .hero__stage { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); }
   .hero__facts > div:nth-child(3) { padding-left: 0; border-left: 0; }
-  .topo__coords { right: 20px; bottom: 10%; }
   .exp::before { left: -12px; }
   /* Phones: the house still gets (most of) a screen; the note shrinks to fit the top corner. */
   .showcase { margin-top: var(--space-6); padding-top: var(--space-8); gap: var(--space-7); }
