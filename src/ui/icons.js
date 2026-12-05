@@ -8,3 +8,12 @@ export const icons = {
   gym: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="9.5" width="2.6" height="5" rx="0.8"/><rect x="19.4" y="9.5" width="2.6" height="5" rx="0.8"/><rect x="6.6" y="8" width="2" height="8" rx="0.6"/><rect x="15.4" y="8" width="2" height="8" rx="0.6"/><path d="M8.6 12h6.8"/></svg>`,
   code: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8.5L4.5 12 9 15.5"/><path d="M15 8.5l4.5 3.5-4.5 3.5"/><path d="M13.2 5.5l-2.4 13"/></svg>`,
 };
+
+// UI glyphs, drawn as SVG so phones never swap them for emoji (iOS shows arrow characters as emoji).
+export const ui = {
+  external: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg>`,
+  prev: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>`,
+  next: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>`,
+  close: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>`,
+  chevronLeft: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 6l-6 6 6 6"/></svg>`,
+};
