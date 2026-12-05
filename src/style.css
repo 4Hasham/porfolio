@@ -160,8 +160,13 @@ img.only-dark { display: none; }
 .facts__badge { width: 40px; height: 40px; }
 
 /* ---------- Gallery ---------- */
-.gallery { margin-top: var(--space-10); }
+/* The title floats over the top of the photos instead of sitting on its own band above them,
+   so when the page settles here the photos fill the whole screen. A soft fade keeps it readable. */
+.gallery { margin-top: var(--space-10); padding: 0; gap: 0; position: relative; }
 .gallery .eyebrow { width: fit-content; }
+.gallery__head { position: absolute; z-index: 20; top: 0; left: 0; right: 0; padding-top: var(--space-7); pointer-events: none; }
+.gallery::before { content: ''; position: absolute; z-index: 19; top: 0; left: 0; right: 0; height: 280px; pointer-events: none; background: linear-gradient(to bottom, rgba(5, 7, 15, .55), rgba(5, 7, 15, 0)); }
+.gallery__title { color: #fff; }
 
 /* ---------- Interests ---------- */
 .interest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
@@ -171,12 +176,17 @@ img.only-dark { display: none; }
 .footer { padding-block: var(--space-10) var(--space-7); display: grid; gap: var(--space-5); }
 .footer__row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 
+/* With Lenis running (desktop, mouse or trackpad: src/ui/smoothScroll.js) it does the smoothing and the
+   snapping, so the browser's own versions step aside. */
+html.lenis { scroll-behavior: auto; scroll-snap-type: none; }
+
 /* ---------- One screen per section (desktop) ----------
-   Plain CSS scroll snapping, no JavaScript in the scroll path. "proximity": when you stop near a section
+   Fallback when Lenis isn't running: plain CSS scroll snapping. "proximity": when you stop near a section
    (hero, atomSphere intro, the live house, each section, gallery title, gallery) the browser settles the
    page on it. Sections taller than the window (Experience, Projects) scroll freely. */
 @media (min-width: 861px) and (min-height: 620px) {
-  html { scroll-snap-type: y proximity; scroll-padding-top: 72px; }
+  html:not(.lenis) { scroll-snap-type: y proximity; }
+  html { scroll-padding-top: 72px; }
   .hero, .showcase, .showcase__stage, .section, .gallery, .pano { scroll-snap-align: start; }
   .footer { scroll-snap-align: end; }
   .section { min-height: calc(100svh - 72px); align-content: center; padding-block: var(--space-9); }
