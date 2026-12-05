@@ -3,7 +3,7 @@ import './styles/components.css';
 import './style.css';
 import { renderContent } from './ui/render.js';
 import { initScrollReveal } from './ui/reveal.js';
-import { initNavigation, initThemeToggle, initShowcase, initGallery, initFocusLists } from './ui/interactions.js';
+import { initNavigation, initThemeToggle, initShowcase, initGallery, initFocusLists, initControlledScroll } from './ui/interactions.js';
 
 // Content first: the page reads fine even if WebGL never starts.
 document.documentElement.classList.add('js');
@@ -13,6 +13,7 @@ initThemeToggle();
 initShowcase();
 initGallery();
 initFocusLists();
+initControlledScroll();
 initScrollReveal();
 
 // The one Three.js scene, in the hero. Loaded after the page so text paints first.

@@ -77,14 +77,98 @@ export function initShowcase() {
       toggle.setAttribute('aria-expanded', String(!folded));
       toggle.textContent = folded ? 'Show' : 'Hide';
     });
-    shield?.addEventListener('click', () => {
-      load();
-      f.classList.add('is-engaged');
-      shield.remove();
-      iframe.focus();
-    });
+    // The shield stays on top until a deliberate click or tap, so the wheel and swipes scroll the page
+    // instead of zooming the 3D house. It comes back as soon as the pointer leaves the house or the
+    // house scrolls away, so the page never gets stuck inside it.
+    const engage = () => { load(); f.classList.add('is-engaged'); iframe.focus(); };
+    const release = () => { if (!f.classList.contains('is-engaged')) return; f.classList.remove('is-engaged'); iframe?.blur(); };
+    shield?.addEventListener('click', engage);
+    document.addEventListener('pointerover', (e) => { if (!f.contains(e.target)) release(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([en]) => { if (en.intersectionRatio < 0.5) release(); }, { threshold: [0, 0.5] }).observe(f);
+    }
   });
 }
+
+// Controlled scroll (desktop). One wheel gesture moves one step: hero, atomSphere intro, the live house,
+// each section, the gallery title, the gallery itself. Sections taller than the window (Experience,
+// Projects) scroll normally until their end, then the next gesture steps on. Trackpad momentum is
+// absorbed so one flick never skips two sections. Phones keep native scrolling with gentle CSS snapping.
+export function initControlledScroll() {
+  const desktop = matchMedia('(min-width: 861px) and (min-height: 620px) and (pointer: fine)');
+  const NAV = 72;
+  const stopEls = () => ['#top', '#work', '.showcase__stage', '#experience', '#projects', '#about', '#photos', '.pano', '#interests', '#contact']
+    .map((q) => document.querySelector(q)).filter(Boolean);
+  const tops = () => stopEls().map((el, i) => (i === 0 ? 0 : Math.round(el.getBoundingClientRect().top + scrollY - NAV)));
+  const root = document.documentElement;
+  let busy = false, lockUntil = 0, quietUntil = 0;
+
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const glide = (to) => {
+    const from = scrollY, max = root.scrollHeight - innerHeight;
+    to = Math.max(0, Math.min(to, max));
+    if (Math.abs(to - from) < 2) return;
+    busy = true; lockUntil = performance.now() + 750;
+    if (reduced()) { scrollTo({ top: to, behavior: 'instant' }); busy = false; return; }
+    const dur = Math.min(900, 450 + Math.abs(to - from) * 0.35), t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min((now - t0) / dur, 1);
+      scrollTo({ top: from + (to - from) * ease(p), behavior: 'instant' });
+      if (p < 1) requestAnimationFrame(step); else busy = false;
+    };
+    requestAnimationFrame(step);
+  };
+
+  // Where to go from here, or null to let the page scroll natively (inside a tall section).
+  const target = (dir) => {
+    const t = tops(), y = scrollY, vh = innerHeight - NAV, end = root.scrollHeight - innerHeight;
+    let i = 0;
+    for (let k = 0; k < t.length; k++) if (t[k] <= y + 4) i = k;
+    const next = i + 1 < t.length ? t[i + 1] : end + NAV;
+    if (dir > 0) {
+      // More of this section below the fold: glide down most of a screen, stopping where its end lines up.
+      if (y + vh < next - 4) {
+        if (next - (y + vh) < vh * 0.35) return i + 1 < t.length ? next : end;   // only a sliver left: step on
+        return Math.min(y + vh * 0.8, next - vh);
+      }
+      return i + 1 < t.length ? next : null;
+    }
+    // Inside a tall section, not at its top: glide back up most of a screen, never past its top.
+    if (y > t[i] + 4) return Math.max(t[i], y - vh * 0.8);
+    if (i === 0) return null;
+    return Math.max(t[i - 1], t[i] - vh);   // previous section: show its end if it's tall
+  };
+
+  const blocked = (e) => e.ctrlKey || document.querySelector('dialog[open]') || document.getElementById('nav')?.classList.contains('nav--open');
+
+  addEventListener('wheel', (e) => {
+    if (!desktop.matches || blocked(e)) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;          // sideways: the gallery strip
+    const now = performance.now();
+    if (busy || now < lockUntil || now < quietUntil) { quietUntil = now + 160; e.preventDefault(); return; }
+    if (Math.abs(e.deltaY) < 3) return;
+    const to = target(Math.sign(e.deltaY));
+    if (to == null) return;
+    e.preventDefault();
+    quietUntil = now + 160;
+    glide(to);
+  }, { passive: false });
+
+  addEventListener('keydown', (e) => {
+    if (!desktop.matches || blocked(e) || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    const dir = { PageDown: 1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
+    if (!dir || busy) return;
+    const to = target(dir);
+    if (to == null) return;
+    e.preventDefault();
+    glide(to);
+  });
+
+  // With the controller in charge, CSS snapping would fight it on desktop.
+  const sync = () => root.classList.toggle('scroll-steps', desktop.matches);
+  desktop.addEventListener('change', sync); sync();
+}
+
 
 // Gallery: one panorama of photos. Click any part to open that photo full screen.
 export function initGallery() {
@@ -113,6 +197,37 @@ export function initGallery() {
       if (e.key === 'ArrowLeft') show(open - 1);
       if (e.key === 'ArrowRight') show(open + 1);
     });
+
+    // A few moments after the strip settles on screen it starts drifting right, very slowly.
+    // It pauses under the pointer, stops for good once you scroll it yourself, and rests at the end.
+    // Phones stack the photos vertically, so there is nothing to drift there.
+    const pano = g.querySelector('.pano');
+    if (!pano || reduced() || !('IntersectionObserver' in window)) return;
+    const SPEED = 16;                      // px per second
+    let on = false, hover = false, stopped = false, timer = 0, raf = 0, last = 0, x = 0, set = 0;
+    const wide = () => pano.scrollWidth - pano.clientWidth > 4;
+    const tick = (now) => {
+      raf = 0;
+      if (!on || hover || stopped || !wide()) return;
+      if (Math.abs(pano.scrollLeft - set) > 2) x = pano.scrollLeft;   // moved by hand: carry on from there
+      x += (SPEED * Math.min(now - last, 50)) / 1000; last = now;
+      pano.scrollLeft = set = Math.round(x);
+      if (pano.scrollLeft >= pano.scrollWidth - pano.clientWidth - 1) return;   // reached the end
+      raf = requestAnimationFrame(tick);
+    };
+    const go = () => { if (raf || stopped) return; x = set = pano.scrollLeft; last = performance.now(); raf = requestAnimationFrame(tick); };
+    pano.style.scrollSnapType = 'none';
+    new IntersectionObserver(([en]) => {
+      clearTimeout(timer);
+      on = en.intersectionRatio > 0.85;
+      if (on) timer = setTimeout(go, 1600);
+    }, { threshold: [0, 0.85, 1] }).observe(pano);
+    pano.addEventListener('pointerenter', () => { hover = true; });
+    pano.addEventListener('pointerleave', () => { hover = false; if (on) go(); });
+    const takeOver = () => { stopped = true; pano.style.scrollSnapType = ''; };
+    pano.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) takeOver(); }, { passive: true });
+    pano.addEventListener('touchstart', takeOver, { passive: true });
+    pano.addEventListener('keydown', takeOver);
   });
 }
 

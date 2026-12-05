@@ -163,12 +163,23 @@ img.only-dark { display: none; }
    Each section fills the window and the page settles on it as you scroll. "proximity", not "mandatory":
    it only snaps when you stop near a section's top, so long sections (Experience, Projects) still scroll
    freely and trackpads, keyboards and anchor links behave normally. Off on phones and short windows. */
+/* On desktop with a mouse or trackpad, interactions.js (initControlledScroll) steps between sections and
+   adds .scroll-steps; CSS snapping is the fallback and the gentle version for touch screens. */
+html.scroll-steps { scroll-snap-type: none; }
 @media (min-width: 861px) and (min-height: 620px) {
-  html { scroll-snap-type: y proximity; scroll-padding-top: 72px; }
+  html:not(.scroll-steps) { scroll-snap-type: y proximity; }
+  html { scroll-padding-top: 72px; }
   .hero, .showcase, .showcase__stage, .section, .gallery, .pano { scroll-snap-align: start; }
   .section { min-height: calc(100svh - 72px); align-content: center; padding-block: var(--space-9); }
   .gallery { margin-top: 0; }
   .pano { height: calc(100svh - 72px); }
+}
+
+/* Phones and tablets: native scrolling with gentle snapping. The page settles on the hero, the atomSphere
+   intro, the live house and each photo, but only when you stop near one, never mid-swipe. */
+@media (max-width: 860px) {
+  html { scroll-snap-type: y proximity; scroll-padding-top: 72px; }
+  .hero, .showcase, .showcase__stage, .pano__item { scroll-snap-align: start; }
 }
 
 /* ---------- Small screens ---------- */
