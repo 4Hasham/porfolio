@@ -12,25 +12,26 @@ export const heroFacts = [
 ];
 
 // The hero trail: the road so far, drawn up the hills. Each point is a spot on the map (x, z run
-// from -1.2 to 1.2; the summit is top left). Only a few years are marked, and they show as the line
-// reaches them. `rise` bends the land under a point: positive builds a small peak, negative a hollow.
-// The shape says the rest.
+// from -1.2 to 1.2; the summit is top left). Some points carry a year, some a small marker: a logo
+// (`logo`, a file in public/images) or a line icon (`icon`, from icons.js), with a short `hint` that
+// shows on hover or tap. Everything fades in as the line reaches it. `rise` bends the land under a
+// point: positive builds a small peak, negative a hollow.
 export const journey = [
-  { x: 0.27, z: 0.80, year: '2016' },
+  { x: 0.27, z: 0.80, year: '2018' },
   { x: 0.15, z: 0.79 },
   { x: 0.03, z: 0.74, year: '2020' },
-  { x: -0.10, z: 0.67 },
-  { x: -0.02, z: 0.58, year: '2023' },
+  { x: -0.10, z: 0.67, icon: 'cap', when: 'Jul 2022', hint: 'Graduated from HITEC University' },
+  { x: -0.02, z: 0.58, year: '2023', logo: '/images/00_WW_LOGOMARK.png', when: '2023', hint: 'Joined WeatherWalay' },
   { x: 0.16, z: 0.48 },
-  { x: 0.02, z: 0.38, rise: 0.10, year: '2024' },
+  { x: 0.02, z: 0.38, rise: 0.10, year: '2024', icon: 'medal', when: 'Mar 2024', hint: 'Gold medal at convocation' },
   { x: -0.16, z: 0.30, rise: -0.17 },
   { x: -0.05, z: 0.19 },
-  { x: 0.14, z: 0.10, rise: 0.24, year: '2025' },
-  { x: 0.21, z: -0.02 },
+  { x: 0.14, z: 0.10, rise: 0.24, year: '2025', icon: 'dome', when: 'Feb 2025', hint: 'Umrah with my family' },
+  { x: 0.21, z: -0.02, icon: 'bike', when: 'May 2025', hint: 'First bike, and the trips after' },
   { x: 0.04, z: -0.10 },
-  { x: -0.14, z: -0.07, rise: -0.05 },
-  { x: -0.25, z: -0.19 },
-  { x: -0.19, z: -0.31 },
+  { x: -0.14, z: -0.07, rise: -0.05, logo: '/images/cesvi-mark.png', when: 'Oct 2025 to Jan 2026', hint: 'In Karachi with CESVI' },
+  { x: -0.25, z: -0.19, icon: 'car', when: 'Jun 2026', hint: 'First car' },
+  { x: -0.19, z: -0.31, logo: '/images/aws-certified-solutions-architect-associate.png', when: 'Sep 2026', hint: 'AWS Certified Solutions Architect' },
   { x: -0.38, z: -0.42, year: 'Now' },
 ];
 

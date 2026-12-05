@@ -140,9 +140,25 @@ function renderContact() {
 function renderJourney() {
   const el = document.getElementById('topo-marks');
   if (!el) return;
-  el.append(h(journey.map((p, i) => (p.year ? `
-    ${i < journey.length - 1 ? `<span class="topo__dot" data-wp="${i}"></span>` : ''}
-    <span class="topo__label" data-wp="${i}">${esc(p.year)}</span>` : '')).join('')));
+  const last = journey.length - 1;
+  el.append(h(journey.map((p, i) => {
+    const mark = p.logo || p.icon;
+    const chip = mark ? `
+      <button class="topo__chip${p.logo ? ' topo__chip--logo' : ''}" type="button" data-wp="${i}" aria-label="${esc(p.when)}: ${esc(p.hint)}">
+        ${p.logo ? `<img src="${p.logo}" alt="" />` : icons[p.icon]}
+        <span class="topo__hint" aria-hidden="true"><b>${esc(p.when)}</b>${esc(p.hint)}</span>
+      </button>` : '';
+    const dot = !mark && p.year && i < last ? `<span class="topo__dot" data-wp="${i}" aria-hidden="true"></span>` : '';
+    const year = p.year ? `<span class="topo__label${mark ? ' topo__label--chip' : ''}" data-wp="${i}" aria-hidden="true">${esc(p.year)}</span>` : '';
+    return dot + chip + year;
+  }).join('')));
+  // Phones: tap a marker to show its hint, tap elsewhere to hide it.
+  el.addEventListener('click', (e) => {
+    const chip = e.target.closest('.topo__chip');
+    el.querySelectorAll('.topo__chip.is-open').forEach((c) => c !== chip && c.classList.remove('is-open'));
+    chip?.classList.toggle('is-open');
+  });
+  document.addEventListener('click', (e) => { if (!el.contains(e.target)) el.querySelectorAll('.is-open').forEach((c) => c.classList.remove('is-open')); });
 }
 
 function renderHeroFacts() {
