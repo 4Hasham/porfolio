@@ -81,7 +81,6 @@ img.only-dark { display: none; }
 .showcase__title { font-size: clamp(44px, 7vw, 64px); line-height: 1.06; }
 .showcase__sub { color: var(--ink-3); }
 .showcase .eyebrow { display: inline-flex; align-items: center; gap: var(--space-2); }
-.showcase__facts dd { font-size: 24px; line-height: 32px; }
 .showcase__stage { position: relative; height: calc(100svh - 72px); min-height: 520px; margin: 0; }
 .showcase__frame { position: absolute; inset: 0; aspect-ratio: auto; min-height: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
 .showcase__poster { object-position: right center; }
@@ -96,13 +95,14 @@ img.only-dark { display: none; }
 }
 .showcase__note-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .showcase__note-kicker { margin: 0; display: inline-flex; align-items: center; gap: var(--space-2); font: 600 12px/18px var(--font-text); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-ink); }
-.showcase__live { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: live 2s var(--ease) infinite; }
-@keyframes live { 50% { opacity: .35; } }
+.showcase__live { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: flicker 3.2s steps(1, end) infinite; }
+/* An uneven flicker, like a status light, rather than a smooth pulse */
+@keyframes flicker { 0%, 100% { opacity: 1; } 8% { opacity: .25; } 11% { opacity: 1; } 14% { opacity: .4; } 17% { opacity: 1; } 55% { opacity: 1; } 58% { opacity: .3; } 62% { opacity: 1; } }
+.showcase__status { display: flex; align-items: center; gap: var(--space-3); margin: 0; padding-top: var(--space-5); border-top: 1px solid var(--line); font-size: 17px; line-height: 26px; color: var(--ink-2); }
 .showcase__note-body { display: grid; gap: var(--space-2); }
 .showcase__note-title { margin: 0; font-family: var(--font-display); font-size: 24px; line-height: 30px; color: var(--ink); }
 .showcase__note-text { margin: 0; font-size: 15px; line-height: 22px; color: var(--ink-2); }
-.showcase__note-how { margin: 0; font-size: 13px; line-height: 20px; color: var(--ink-3); }
-.showcase__note-link { justify-self: start; margin-top: var(--space-1); font-size: 14px; font-weight: 600; }
+.showcase__note-cta { justify-self: start; margin-top: var(--space-2); }
 .showcase__toggle { border: 1px solid var(--line-strong); border-radius: var(--radius-full); background: transparent; color: var(--ink-2); padding: 1px 12px; font: 500 13px/22px var(--font-text); cursor: pointer; transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
 .showcase__toggle:hover { border-color: var(--blue); color: var(--blue); }
 .showcase__note.is-folded { width: auto; }
@@ -199,7 +199,9 @@ img.only-dark { display: none; }
   .showcase__stage { height: 82svh; min-height: 460px; }
   .showcase__note { left: 12px; top: 12px; width: min(300px, calc(100% - 24px)); padding: var(--space-3) var(--space-4); gap: var(--space-2); }
   .showcase__note-title { font-size: 20px; line-height: 26px; }
-  .showcase__note-text { display: none; }   /* keep the house visible on small screens */
+  .showcase__note-text { font-size: 14px; line-height: 20px; }
+  .showcase__note-cta { padding-block: 8px; font-size: 14px; }
+  .showcase__note-kicker { letter-spacing: .06em; white-space: nowrap; }
   .project-grid, .interest-grid { grid-template-columns: 1fr; }
   .about { grid-template-columns: 1fr; }
   .about__portrait { max-width: 420px; }

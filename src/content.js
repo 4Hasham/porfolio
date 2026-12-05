@@ -71,15 +71,17 @@ export const showcase = {
   embed: {
     src: 'https://atomsphere.app/p/VNiTZtH1V6d4O9zzJeAiow',
     title: '2 Storey House in 3D',
-    note: 'A real house atomSphere built from a floorplan. Running right here, not a video.',
-    how: 'Drag to look around. Scroll or pinch to zoom.',
   },
   poster: '/images/atomsphere.jpg',
-  facts: [
-    { label: 'Walk it', value: 'floor by floor' },
-    { label: 'Share it', value: 'one link' },
-    { label: 'Built with', value: 'R3F · AWS' },
-  ],
+  // One line under the intro, with a flickering live dot
+  status: 'Live now. Built solo, from the first line to launch.',
+  // The glass note hovering over the live house: it pitches atomSphere, not the house
+  note: {
+    kicker: 'Made with atomSphere',
+    title: 'This house started as a floorplan.',
+    text: 'atomSphere turned it into a 3D home you can walk through. Yours could be next.',
+    cta: 'Try atomSphere',
+  },
 };
 
 export const projects = [

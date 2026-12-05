@@ -16,7 +16,7 @@ function renderShowcase() {
   const s = showcase;
   // The intro sits above; the live house below takes a full screen of its own, with a small glass
   // note hovering over one corner to say what it is. The note only covers its corner, so the rest of
-  // the house stays clickable and draggable.
+  // the house stays clickable and draggable. The note pitches atomSphere and invites people over.
   el.append(h(`
     <div class="showcase__inner wrap">
       <div class="showcase__head reveal">
@@ -29,25 +29,22 @@ function renderShowcase() {
           <span class="caption">${esc(s.role)}</span>
         </div>
       </div>
-      <dl class="showcase__facts reveal">
-        ${s.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}
-      </dl>
+      <p class="showcase__status reveal"><span class="showcase__live" aria-hidden="true"></span>${esc(s.status)}</p>
     </div>
     <div class="showcase__stage">
       <div class="showcase__frame" data-embed="${s.embed.src}" data-title="${esc(s.embed.title)}">
         <img class="showcase__poster" src="${s.poster}" alt="" loading="lazy" />
         <button class="showcase__shield" type="button" aria-label="Explore the 3D house"><span class="showcase__pill">Click to explore</span></button>
       </div>
-      <aside class="showcase__note" aria-label="About this demo">
+      <aside class="showcase__note" aria-label="About atomSphere">
         <div class="showcase__note-bar">
-          <p class="showcase__note-kicker"><span class="showcase__live" aria-hidden="true"></span>Live demo</p>
+          <p class="showcase__note-kicker"><span class="showcase__live" aria-hidden="true"></span>${esc(s.note.kicker)}</p>
           <button class="showcase__toggle" type="button" aria-expanded="true" aria-controls="showcase-note-body">Hide</button>
         </div>
         <div class="showcase__note-body" id="showcase-note-body">
-          <p class="showcase__note-title">${esc(s.embed.title)}</p>
-          <p class="showcase__note-text">${esc(s.embed.note)}</p>
-          <p class="showcase__note-how">${esc(s.embed.how)}</p>
-          <a class="link showcase__note-link" href="${s.embed.src}" target="_blank" rel="noopener">Open full screen ↗</a>
+          <p class="showcase__note-title">${esc(s.note.title)}</p>
+          <p class="showcase__note-text">${esc(s.note.text)}</p>
+          <a class="btn btn--primary showcase__note-cta" href="${s.url}" target="_blank" rel="noopener">${esc(s.note.cta)} ↗</a>
         </div>
       </aside>
     </div>`));

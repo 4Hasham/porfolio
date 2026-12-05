@@ -75,7 +75,7 @@ export function initShowcase() {
     toggle?.addEventListener('click', () => {
       const folded = card.classList.toggle('is-folded');
       toggle.setAttribute('aria-expanded', String(!folded));
-      toggle.textContent = folded ? 'What’s this?' : 'Hide';
+      toggle.textContent = folded ? 'Show' : 'Hide';
     });
     shield?.addEventListener('click', () => {
       load();
