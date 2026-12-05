@@ -172,16 +172,13 @@ img.only-dark { display: none; }
 .footer__row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 
 /* ---------- One screen per section (desktop) ----------
-   Each section fills the window and the page settles on it as you scroll. "proximity", not "mandatory":
-   it only snaps when you stop near a section's top, so long sections (Experience, Projects) still scroll
-   freely and trackpads, keyboards and anchor links behave normally. Off on phones and short windows. */
-/* On desktop with a mouse or trackpad, interactions.js (initControlledScroll) steps between sections and
-   adds .scroll-steps; CSS snapping is the fallback and the gentle version for touch screens. */
-html.scroll-steps { scroll-snap-type: none; }
+   Plain CSS scroll snapping, no JavaScript in the scroll path. "proximity": when you stop near a section
+   (hero, atomSphere intro, the live house, each section, gallery title, gallery) the browser settles the
+   page on it. Sections taller than the window (Experience, Projects) scroll freely. */
 @media (min-width: 861px) and (min-height: 620px) {
-  html:not(.scroll-steps) { scroll-snap-type: y proximity; }
-  html { scroll-padding-top: 72px; }
+  html { scroll-snap-type: y proximity; scroll-padding-top: 72px; }
   .hero, .showcase, .showcase__stage, .section, .gallery, .pano { scroll-snap-align: start; }
+  .footer { scroll-snap-align: end; }
   .section { min-height: calc(100svh - 72px); align-content: center; padding-block: var(--space-9); }
   .gallery { margin-top: 0; }
   .pano { height: calc(100svh - 72px); }
