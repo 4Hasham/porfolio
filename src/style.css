@@ -82,28 +82,40 @@ img.only-dark { display: none; }
 .showcase__sub { color: var(--ink-3); }
 .showcase .eyebrow { display: inline-flex; align-items: center; gap: var(--space-2); }
 .showcase__stage { position: relative; height: calc(100svh - 72px); min-height: 520px; margin: 0; }
-.showcase__frame { position: absolute; inset: 0; aspect-ratio: auto; min-height: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.showcase__frame { position: absolute; inset: 0; aspect-ratio: auto; min-height: 0; border: 0; border-radius: 0; }
 .showcase__poster { object-position: right center; }
-.showcase__pill { box-shadow: none; }
-/* The note: frosted glass, hairline border, no shadow. Sits in the top-left corner only. */
+/* The note: the intro's own surface carrying on down into the house as a soft blob from the left edge.
+   No border, no shadow, no hard corners: concave fillets melt it into the intro above and the page edge
+   below. The round button on its edge tucks it away (leaving a small nub) and brings it back. */
 .showcase__note {
-  position: absolute; z-index: 3; left: clamp(20px, 5vw, 64px); top: var(--space-6);
-  width: min(340px, calc(100% - 40px)); display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5);
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
-  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent); border-radius: var(--radius-md);
+  --blob: var(--surface-2); --fillet: 44px;
+  position: absolute; z-index: 3; left: 0; top: 0;
+  width: min(480px, 44vw); padding: var(--space-7) var(--space-9) var(--space-8) clamp(20px, 5vw, 64px);
+  background: var(--blob); border-radius: 0 0 220px 0 / 0 0 170px 0;
+  transition: transform .6s cubic-bezier(.65, 0, .35, 1);
 }
-.showcase__note-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.showcase__note::before, .showcase__note::after { content: ''; position: absolute; width: var(--fillet); height: var(--fillet); pointer-events: none; }
+.showcase__note::before { top: 0; left: 100%; background: radial-gradient(circle at 100% 100%, transparent calc(var(--fillet) - .5px), var(--blob) var(--fillet)); }
+.showcase__note::after { top: 100%; left: 0; background: radial-gradient(circle at 100% 100%, transparent calc(var(--fillet) - .5px), var(--blob) var(--fillet)); }
+.showcase__note-body { display: grid; gap: var(--space-3); max-width: 340px; transition: opacity .35s var(--ease); }
 .showcase__note-kicker { margin: 0; font: 600 12px/18px var(--font-text); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
-.showcase__status { margin: 0; padding-top: var(--space-5); border-top: 1px solid var(--line); font-size: 17px; line-height: 26px; color: var(--ink-2); }
-.showcase__note-body { display: grid; gap: var(--space-2); }
-.showcase__note-title { margin: 0; font-family: var(--font-display); font-size: 24px; line-height: 30px; color: var(--ink); }
-.showcase__note-text { margin: 0; font-size: 15px; line-height: 22px; color: var(--ink-2); }
+.showcase__note-title { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 34px; color: var(--ink); }
+.showcase__note-text { margin: 0; font-size: 16px; line-height: 24px; color: var(--ink-2); }
 .showcase__note-cta { justify-self: start; margin-top: var(--space-2); }
-.showcase__toggle { border: 1px solid var(--line-strong); border-radius: var(--radius-full); background: transparent; color: var(--ink-2); padding: 1px 12px; font: 500 13px/22px var(--font-text); cursor: pointer; transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
-.showcase__toggle:hover { border-color: var(--blue); color: var(--blue); }
-.showcase__note.is-folded { width: auto; }
-.showcase__note.is-folded .showcase__note-body { display: none; }
+.showcase__toggle {
+  position: absolute; right: 18%; bottom: -18px; width: 40px; height: 40px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: var(--blue-soft); color: var(--blue); cursor: pointer;
+  font: 400 24px/1 var(--font-text); transition: color var(--dur-fast) var(--ease), transform .6s cubic-bezier(.65, 0, .35, 1);
+}
+.showcase__toggle:hover { background: var(--blue); color: var(--on-blue); }
+.showcase__toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.showcase__toggle span { display: block; transition: transform .6s cubic-bezier(.65, 0, .35, 1); }
+/* Tucked away: the blob slides into the left edge, leaving a round nub with the button on it. */
+.showcase__note.is-folded { transform: translateX(calc(-100% + 56px)); }
+.showcase__note.is-folded .showcase__note-body { opacity: 0; pointer-events: none; }
+.showcase__note.is-folded .showcase__toggle { right: 8px; }
+.showcase__note.is-folded .showcase__toggle span { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .showcase__note, .showcase__toggle, .showcase__toggle span, .showcase__note-body { transition: none; } }
 
 /* ---------- Experience ---------- */
 .exp__logo { background: #fff; padding: 2px; }   /* logos keep their own colours in both themes */
@@ -204,11 +216,11 @@ html.scroll-steps { scroll-snap-type: none; }
   /* Phones: the house still gets (most of) a screen; the note shrinks to fit the top corner. */
   .showcase { margin-top: var(--space-6); padding-top: var(--space-8); gap: var(--space-7); }
   .showcase__stage { height: 82svh; min-height: 460px; }
-  .showcase__note { left: 12px; top: 12px; width: min(300px, calc(100% - 24px)); padding: var(--space-3) var(--space-4); gap: var(--space-2); }
-  .showcase__note-title { font-size: 20px; line-height: 26px; }
+  .showcase__note { --fillet: 28px; width: min(320px, 84vw); padding: var(--space-5) var(--space-7) var(--space-6) 20px; border-radius: 0 0 140px 0 / 0 0 110px 0; }
+  .showcase__note-title { font-size: 21px; line-height: 27px; }
   .showcase__note-text { font-size: 14px; line-height: 20px; }
   .showcase__note-cta { padding-block: 8px; font-size: 14px; }
-  .showcase__note-kicker { letter-spacing: .06em; white-space: nowrap; }
+  .showcase__note.is-folded { transform: translateX(calc(-100% + 48px)); }
   .project-grid, .interest-grid { grid-template-columns: 1fr; }
   .about { grid-template-columns: 1fr; }
   .about__portrait { max-width: 420px; }

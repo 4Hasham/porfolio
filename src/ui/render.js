@@ -14,8 +14,8 @@ const initials = (org) => org.split(/\s+/).map((w) => w[0]).join('').slice(0, 2)
 function renderShowcase() {
   const el = document.getElementById('work');
   const s = showcase;
-  // The intro sits above; the live house below takes a full screen of its own, with a small glass
-  // note hovering over one corner to say what it is. The note only covers its corner, so the rest of
+  // The intro sits above; the live house below takes a full screen of its own. The intro's own surface
+  // carries on down into the house as a soft blob from the left edge, and tucks away on demand. The note only covers its corner, so the rest of
   // the house stays clickable and draggable. The note pitches atomSphere and invites people over.
   el.append(h(`
     <div class="showcase__inner wrap">
@@ -34,18 +34,16 @@ function renderShowcase() {
     <div class="showcase__stage">
       <div class="showcase__frame" data-embed="${s.embed.src}" data-title="${esc(s.embed.title)}">
         <img class="showcase__poster" src="${s.poster}" alt="" loading="lazy" />
-        <button class="showcase__shield" type="button" aria-label="Explore the 3D house"><span class="showcase__pill">Click to explore</span></button>
+        <div class="showcase__shield" aria-hidden="true"></div>
       </div>
       <aside class="showcase__note" aria-label="About atomSphere">
-        <div class="showcase__note-bar">
-          <p class="showcase__note-kicker">${esc(s.note.kicker)}</p>
-          <button class="showcase__toggle" type="button" aria-expanded="true" aria-controls="showcase-note-body">Hide</button>
-        </div>
         <div class="showcase__note-body" id="showcase-note-body">
+          <p class="showcase__note-kicker">${esc(s.note.kicker)}</p>
           <p class="showcase__note-title">${esc(s.note.title)}</p>
           <p class="showcase__note-text">${esc(s.note.text)}</p>
           <a class="btn btn--primary showcase__note-cta" href="${s.url}" target="_blank" rel="noopener">${esc(s.note.cta)} ↗</a>
         </div>
+        <button class="showcase__toggle" type="button" aria-expanded="true" aria-controls="showcase-note-body" aria-label="Tuck the note away"><span aria-hidden="true">‹</span></button>
       </aside>
     </div>`));
 }

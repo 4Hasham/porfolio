@@ -52,8 +52,6 @@ export function initThemeToggle() {
 export function initShowcase() {
   document.querySelectorAll('.showcase__frame').forEach((f) => {
     const shield = f.querySelector('.showcase__shield');
-    const coarse = matchMedia('(pointer: coarse)').matches;
-    if (shield && coarse) shield.querySelector('.showcase__pill').textContent = 'Tap to explore';
     let iframe = null;
     const load = () => {
       if (iframe) return;
@@ -69,20 +67,21 @@ export function initShowcase() {
       const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { load(); io.disconnect(); } }, { rootMargin: '600px 0px' });
       io.observe(f);
     } else load();
-    // The note over the house can fold down to one line, to see the whole house.
+    // The blob over the house tucks into the left edge, to see the whole house, and slides back out.
     const card = f.parentElement.querySelector('.showcase__note');
     const toggle = card?.querySelector('.showcase__toggle');
     toggle?.addEventListener('click', () => {
       const folded = card.classList.toggle('is-folded');
       toggle.setAttribute('aria-expanded', String(!folded));
-      toggle.textContent = folded ? 'Show' : 'Hide';
+      toggle.setAttribute('aria-label', folded ? 'Bring the note back' : 'Tuck the note away');
     });
-    // The shield stays on top until a deliberate click or tap, so the wheel and swipes scroll the page
-    // instead of zooming the 3D house. It comes back as soon as the pointer leaves the house or the
-    // house scrolls away, so the page never gets stuck inside it.
+    // No button. An invisible layer sits over the house so the wheel and swipes scroll the page rather
+    // than zooming it. The first press anywhere on the house hands it over: from then on it drags, zooms
+    // and clicks like normal. It takes the layer back once the pointer leaves the house or it scrolls
+    // away, so the page never gets stuck inside it.
     const engage = () => { load(); f.classList.add('is-engaged'); iframe.focus(); };
     const release = () => { if (!f.classList.contains('is-engaged')) return; f.classList.remove('is-engaged'); iframe?.blur(); };
-    shield?.addEventListener('click', engage);
+    shield?.addEventListener('pointerdown', engage);
     document.addEventListener('pointerover', (e) => { if (!f.contains(e.target)) release(); });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([en]) => { if (en.intersectionRatio < 0.5) release(); }, { threshold: [0, 0.5] }).observe(f);
