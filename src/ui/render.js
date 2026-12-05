@@ -1,6 +1,6 @@
 // Turns content.js into DOM. Plain functions, no framework.
 import { heroFacts, journey, timeline, showcase, projects, about, photos, interests, contactLinks, skills } from '../content.js';
-import { icons } from './icons.js';
+import { icons, ui } from './icons.js';
 
 const h = (html) => {
   const t = document.createElement('template');
@@ -25,7 +25,7 @@ function renderShowcase() {
         <p class="showcase__lead">${s.lead.map(esc).join('<br />')}</p>
         <p class="showcase__sub">${esc(s.sub)}</p>
         <div class="showcase__actions">
-          <a class="btn btn--primary" href="${s.url}" target="_blank" rel="noopener">Visit atomsphere.app ↗</a>
+          <a class="btn btn--primary" href="${s.url}" target="_blank" rel="noopener">Visit atomsphere.app ${ui.external}</a>
           <span class="caption">${esc(s.role)}</span>
         </div>
       </div>
@@ -41,9 +41,9 @@ function renderShowcase() {
           <p class="showcase__note-kicker">${esc(s.note.kicker)}</p>
           <p class="showcase__note-title">${esc(s.note.title)}</p>
           <p class="showcase__note-text">${esc(s.note.text)}</p>
-          <a class="btn btn--primary showcase__note-cta" href="${s.url}" target="_blank" rel="noopener">${esc(s.note.cta)} ↗</a>
+          <a class="btn btn--primary showcase__note-cta" href="${s.url}" target="_blank" rel="noopener">${esc(s.note.cta)} ${ui.external}</a>
         </div>
-        <button class="showcase__toggle" type="button" aria-expanded="true" aria-controls="showcase-note-body" aria-label="Tuck the note away"><span aria-hidden="true">‹</span></button>
+        <button class="showcase__toggle" type="button" aria-expanded="true" aria-controls="showcase-note-body" aria-label="Tuck the note away"><span aria-hidden="true">${ui.chevronLeft}</span></button>
       </aside>
     </div>`));
 }
@@ -111,9 +111,9 @@ function renderGallery() {
     <dialog class="lightbox" aria-label="Photo viewer">
       <img class="lightbox__img" alt="" />
       <p class="lightbox__cap"><span class="shot__no"></span><span class="shot__place"></span><span class="shot__meta"></span></p>
-      <button class="lightbox__close gallery__btn" type="button" aria-label="Close">✕</button>
-      <button class="lightbox__prev gallery__btn" type="button" aria-label="Previous photo">←</button>
-      <button class="lightbox__next gallery__btn" type="button" aria-label="Next photo">→</button>
+      <button class="lightbox__close gallery__btn" type="button" aria-label="Close">${ui.close}</button>
+      <button class="lightbox__prev gallery__btn" type="button" aria-label="Previous photo">${ui.prev}</button>
+      <button class="lightbox__next gallery__btn" type="button" aria-label="Next photo">${ui.next}</button>
     </dialog>`));
 }
 
@@ -131,7 +131,7 @@ function renderContact() {
     const external = c.href && c.href.startsWith('http');
     const inner = `<span class="contact__label">${esc(c.label)}</span><span class="contact__value">${esc(c.value)}</span>`;
     return c.href
-      ? `<a class="contact" href="${c.href}"${external ? ' target="_blank" rel="noopener"' : ''}>${inner}<span class="contact__go" aria-hidden="true">↗</span></a>`
+      ? `<a class="contact" href="${c.href}"${external ? ' target="_blank" rel="noopener"' : ''}>${inner}<span class="contact__go" aria-hidden="true">${ui.external}</span></a>`
       : `<div class="contact">${inner}</div>`;
   }).join('')));
   document.getElementById('year').textContent = new Date().getFullYear();

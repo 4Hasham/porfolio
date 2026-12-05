@@ -67,6 +67,11 @@ img.only-dark { display: none; }
 .hero__facts dt { font-size: 13px; line-height: 20px; color: var(--ink-3); }
 .hero__facts dd { margin-top: var(--space-1); font-size: 15px; line-height: 22px; font-weight: 500; color: var(--ink); }
 
+/* Inline SVG glyphs (icons.js: ui), sized to the text around them. Never emoji-prone characters. */
+.ico { width: 1em; height: 1em; flex: none; vertical-align: -0.14em; }
+.showcase__toggle .ico { width: 20px; height: 20px; display: block; }
+.gallery__btn .ico { width: 20px; height: 20px; }
+
 /* ---------- Showcase: intro on top, then the live atomSphere house taking a full screen ---------- */
 .showcase { margin-top: var(--space-9); padding: var(--space-9) 0 0; display: grid; gap: var(--space-8); }
 .showcase__inner { display: grid; gap: var(--space-7); }
