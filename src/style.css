@@ -176,8 +176,8 @@ img.only-dark { display: none; }
 .footer { padding-block: var(--space-10) var(--space-7); display: grid; gap: var(--space-5); }
 .footer__row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 
-/* With Lenis running (desktop, mouse or trackpad: src/ui/smoothScroll.js) it does the smoothing and the
-   snapping, so the browser's own versions step aside. */
+/* On desktop (mouse or trackpad) src/ui/smoothScroll.js moves one section per swipe, gliding with Lenis,
+   so the browser's own smooth scrolling and snapping step aside. */
 html.lenis { scroll-behavior: auto; scroll-snap-type: none; }
 
 /* ---------- One screen per section (desktop) ----------
