@@ -1,1271 +1,226 @@
-/* ==========================================================================
-   Design tokens
-   ========================================================================== */
-
-:root {
-  --color-bg: #0b1024;
-  --color-ink: #eef1ff;
-  --color-ink-soft: rgba(238, 241, 255, 0.72);
-  --color-ink-faint: rgba(238, 241, 255, 0.5);
-
-  --color-blue: #6f8fdb;
-  --color-blue-deep: #33407a;
-  --color-warm: #ffb469;
-  --color-warm-soft: #ffd9a8;
-
-  --panel-bg: rgba(14, 19, 40, 0.55);
-  --panel-border: rgba(238, 241, 255, 0.1);
-  --panel-blur: 18px;
-
-  --font-display: 'Fraunces', 'Georgia', serif;
-  --font-body: 'Manrope', system-ui, sans-serif;
-
-  --radius-lg: 24px;
-  --radius-md: 16px;
-  --radius-sm: 10px;
-
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-  color-scheme: dark;
-}
-
-/* ==========================================================================
-   Reset & base
-   ========================================================================== */
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  font-size: 18px; /* bumps every rem-based size in the page */
-  scroll-behavior: smooth;
-  /* Native CSS scroll-snap, not JS. Two earlier attempts at driving this
-     from JS — a reactive "correct it after the fact" version, then a wheel
-     interceptor — both ended up visibly fighting the visitor's own
-     scrolling (jitter, or scrolling that "wouldn't respond"), because any
-     JS approach either fights native momentum or has to fully block native
-     scroll input to stay in control.
-     Currently `mandatory`: an earlier attempt at this locked scrolling
-     entirely after the first snap under automated testing, so this backed
-     off to the softer `proximity` (never locks, but doesn't always fully
-     settle). Since then, that same automated wheel-simulation tool was
-     caught producing other false "stuck" results that didn't reflect
-     reality once checked against a proper continuous scroll gesture — so
-     the lock result is suspect too, and worth a real test on actual
-     hardware rather than trusting the tool a second time. If scrolling
-     ever stops responding on a real trackpad/mouse, that's a real
-     regression — change this one word back to `proximity`. */
-  scroll-snap-type: y mandatory;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font-family: var(--font-body);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden; /* the .hscroll sections translate their track past 100vw */
-}
-
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-  font-weight: 500;
-  margin: 0;
-  letter-spacing: -0.01em;
-}
-
-p {
-  margin: 0;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-ul,
-ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.accent {
-  color: var(--color-warm-soft);
-}
-
-/* ==========================================================================
-   WebGL backdrop + loader + grain
-   ========================================================================== */
-
-#scene-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -2;
-  display: block;
-}
-
-.grain {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 40%, rgba(4, 6, 16, 0.55) 100%);
-}
-
-.loader {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.25rem;
-  background: var(--color-bg);
-  transition: opacity 0.6s var(--ease);
-}
-
-.loader--done {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Brand mark: cycles through a few icons (see ui/iconCycler.js) rather than
-   sitting on static initials. Sizing is set per-context; the fade animation
-   is shared. */
-.icon-cycle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.icon-cycle svg {
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transform: scale(0.8) rotate(-8deg);
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-
-.icon-cycle svg.is-visible {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
-}
-
-.loader__mark {
-  width: 46px;
-  height: 46px;
-  color: var(--color-warm-soft);
-}
-
-.loader__bar {
-  width: 160px;
-  height: 2px;
-  background: rgba(238, 241, 255, 0.15);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.loader__bar span {
-  display: block;
-  height: 100%;
-  width: 40%;
-  background: var(--color-warm);
-  animation: loading 1.1s ease-in-out infinite;
-}
-
-@keyframes loading {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(350%);
-  }
-}
-
-/* ==========================================================================
-   Navigation
-   ========================================================================== */
-
-.nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  padding: 1.5rem clamp(1.25rem, 4vw, 3rem);
-  transition: padding 0.4s var(--ease), background 0.4s var(--ease), border-color 0.4s var(--ease);
-  border-bottom: 1px solid transparent;
-}
-
-.nav--scrolled {
-  padding-block: 0.9rem;
-  background: rgba(9, 13, 28, 0.6);
-  backdrop-filter: blur(var(--panel-blur));
-  -webkit-backdrop-filter: blur(var(--panel-blur));
-  border-bottom-color: var(--panel-border);
-}
-
-.nav__brand {
-  width: 26px;
-  height: 26px;
-  color: var(--color-ink);
-  transition: color 0.3s var(--ease);
-}
-
-.nav__brand:hover {
-  color: var(--color-warm);
-}
-
-/* Inert on desktop — its children (nav__links, nav__skills) render as
-   direct flex items of .nav, unaffected by this wrapper's own box. Only
-   matters below 860px, where it becomes the real drawer container; see
-   that media query. */
-.nav__mobile-panel {
-  display: contents;
-}
-
-.nav__links {
-  display: flex;
-  gap: 2rem;
-  margin-right: auto;
-  margin-left: 2rem;
-}
-
-.nav__links a {
-  font-size: 0.9rem;
-  color: var(--color-ink-soft);
-  position: relative;
-  padding-bottom: 0.2rem;
-  transition: color 0.25s var(--ease);
-}
-
-/* Icons exist for the mobile drawer (a thin icon strip, not a full-width
-   text menu — see the media query below); on desktop the links stay
-   plain text, so the icon is hidden here. */
-.nav__link-icon {
-  display: none;
-}
-
-.nav__links a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 1px;
-  width: 100%;
-  background: var(--color-warm);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.3s var(--ease);
-}
-
-.nav__links a:hover,
-.nav__links a.is-active {
-  color: var(--color-ink);
-}
-
-.nav__links a.is-active::after {
-  transform: scaleX(1);
-}
-
-.nav__burger {
-  display: none;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  width: 34px;
-  height: 34px;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-
-.nav__burger span {
-  display: block;
-  height: 2px;
-  background: var(--color-ink);
-  border-radius: 2px;
-  transition: transform 0.3s var(--ease), opacity 0.3s var(--ease);
-}
-
-/* ==========================================================================
-   Buttons
-   ========================================================================== */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.85rem 1.6rem;
-  border-radius: 999px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  transition: transform 0.3s var(--ease), background 0.3s var(--ease), border-color 0.3s var(--ease);
-}
-
-.btn--primary {
-  background: linear-gradient(135deg, var(--color-warm), #ff9d5c);
-  color: #241305;
-}
-
-.btn--primary:hover {
-  transform: translateY(-2px);
-}
-
-.btn--ghost {
-  border: 1px solid var(--panel-border);
-  color: var(--color-ink);
-}
-
-.btn--ghost:hover {
-  border-color: var(--color-warm);
-  transform: translateY(-2px);
-}
-
-/* ==========================================================================
-   Hero
-   ========================================================================== */
-
-.hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 1.5rem;
-  /* Must fill the full viewport, not just size to its content: About's
-     pinned sticky content (the portrait, the "Hey!" reveal) starts
-     rendering as soon as its section is reached, so if Hero were shorter
-     than the viewport, that content would be visible peeking in below the
-     Hero copy before the visitor ever scrolls — which is exactly the "why
-     is my picture there already" bug this fixes. dvh (not just vh) so
-     mobile browser chrome showing/hiding doesn't leave a gap either. */
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: 6rem clamp(1.25rem, 4vw, 3rem);
-  max-width: 780px;
-  margin: 0 auto;
-  /* Every other section has a scroll-snap-align target (see .scroll-stage).
-     Hero didn't, so under `scroll-snap-type: y mandatory` there was no valid
-     place for the browser to rest here — any small scroll immediately got
-     yanked forward into About. Same fix applied to .section--contact at the
-     other end for the same reason. */
-  scroll-snap-align: start;
-}
-
-.hero__kicker {
-  font-size: 0.85rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-warm-soft);
-}
-
-.hero__title {
-  font-size: clamp(2.8rem, 7vw, 5.4rem);
-  line-height: 1.1;
-}
-
-.hero__subtitle {
-  font-size: 1.25rem;
-  color: var(--color-ink-soft);
-  max-width: 46ch;
-}
-
-.hero__actions {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  margin-top: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.scroll-cue {
-  position: absolute;
-  bottom: 2.5rem;
-  left: clamp(1.25rem, 4vw, 3rem);
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  color: var(--color-ink-faint);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.scroll-cue span {
-  width: 1px;
-  height: 32px;
-  background: linear-gradient(var(--color-warm), transparent);
-  animation: scrollcue 1.8s ease-in-out infinite;
-}
-
-@keyframes scrollcue {
-  0%,
-  100% {
-    opacity: 0.2;
-    transform: scaleY(0.6);
-    transform-origin: top;
-  }
-  50% {
-    opacity: 1;
-    transform: scaleY(1);
-    transform-origin: top;
-  }
-}
-
-.photo-credit {
-  position: absolute;
-  bottom: 2.5rem;
-  right: clamp(1.25rem, 4vw, 3rem);
-  max-width: 220px;
-  text-align: right;
-  color: var(--color-ink-faint);
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-}
-
-/* ==========================================================================
-   Section shell
-   ========================================================================== */
-
-.section {
-  padding: clamp(4rem, 10vh, 7rem) clamp(1.25rem, 4vw, 3rem);
-}
-
-/* .scroll-stage sections (About + the .hscroll ones) need to be genuinely
-   full-bleed: horizontalScroll.js sizes and translates things using
-   window.innerWidth/innerHeight directly, so any padding here would inset
-   .scroll-stage__sticky from the real viewport edges and throw that math
-   off. Their content positions its own spacing instead (.hscroll__item's
-   padding, .hscroll__label's offset, .about-scene's own width/margin). */
-.section.scroll-stage {
-  padding: 0;
-}
-
-.section__inner {
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-.section__heading {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  font-size: clamp(1.9rem, 3.6vw, 2.6rem);
-  margin-bottom: 2.5rem;
-}
-
-.section__index {
-  font-family: var(--font-body);
-  font-size: 0.85rem;
-  color: var(--color-warm-soft);
-  letter-spacing: 0.1em;
-}
-
-/* Reveal-on-scroll base state, toggled by ui/reveal.js */
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
-}
-
-.reveal--visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* ==========================================================================
-   Glass panel — shared look for content sitting over the 3D scene
-   ========================================================================== */
-
-.panel {
-  background: var(--panel-bg);
-  border: 1px solid var(--panel-border);
-  border-radius: var(--radius-lg);
-  backdrop-filter: blur(var(--panel-blur));
-  -webkit-backdrop-filter: blur(var(--panel-blur));
-}
-
-/* ==========================================================================
-   About
-   ========================================================================== */
-
-.about-scene {
-  display: grid;
-  grid-template-columns: 200px 1fr 1.3fr;
-  gap: 2rem;
-  align-items: center;
-  width: min(1150px, 92vw);
-  /* .scroll-stage__sticky no longer centers via justify-content (see its
-     rule), so center this flex item the classic way instead. */
-  margin: 0 auto;
-}
-
-.about-scene__portrait {
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  aspect-ratio: 3 / 4;
-  transform-origin: center center;
-  will-change: transform;
-}
-
-.about-scene__portrait img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* Centered under the (initially big) portrait; fades out as it settles.
-   Positioned absolutely against .scroll-stage__sticky (the nearest
-   positioned ancestor, since .about-scene itself isn't positioned) — that
-   box is exactly the pinned viewport while this section is active, which
-   is the same coordinate space aboutScene.js's viewport-space math uses for
-   the big portrait. Its `top` and `transform` (centering + upward drift)
-   are set entirely from JS. */
-.about-scene__greeting {
-  position: absolute;
-  left: 50%;
-  margin: 0;
-  width: max-content;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4.5vw, 3.2rem);
-  color: var(--color-ink);
-  pointer-events: none;
-}
-
-.about-scene__copy,
-.about-scene__facts {
-  border-radius: var(--radius-lg);
-  padding: clamp(1.1rem, 2.2vw, 1.6rem);
-  will-change: opacity, transform;
-}
-
-.about-scene__copy p {
-  color: var(--color-ink-soft);
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-
-.about-scene__copy p + p {
-  margin-top: 0.75rem;
-}
-
-.about__facts li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.6rem 0;
-  border-bottom: 1px solid var(--panel-border);
-  font-size: 0.88rem;
-}
-
-.about__facts li:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.about__facts li span {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-ink-faint);
-}
-
-.about__facts-cert img {
-  display: block;
-  height: 52px;
-  width: 52px;
-  margin: 0.3rem auto 0;
-  border-radius: 10px;
-}
-
-/* ==========================================================================
-   Skills — a logo marquee living in the nav bar's own empty space (past
-   the nav links, before the — desktop-only — right edge), horizontal on
-   desktop. Below 860px it becomes a vertical strip docked to the right
-   edge of the slide-out mobile menu instead (see the media query below),
-   since the nav bar itself has no spare room there once the burger shows.
-   Not tied to scroll position at all: the pinned Experience/Projects/
-   Interests sections cover the full viewport while active, so anything
-   living in normal document flow between them would be invisible for as
-   long as the visitor is inside one of those — the nav bar, fixed and
-   always on top, doesn't have that problem.
-   ========================================================================== */
-
-.nav__skills {
-  width: clamp(170px, 22vw, 360px);
-  height: 2.25rem;
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-}
-
-.nav__skills-track {
-  display: flex;
-  align-items: center;
-  gap: 1.75rem;
-  width: max-content;
-  animation: nav-skills-scroll-x 26s linear infinite;
-}
-
-.nav__skills-item {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  opacity: 0.85;
-}
-
-.nav__skills-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
-
-@keyframes nav-skills-scroll-x {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    /* Exactly half: the track holds two back-to-back copies of the skill
-       list (see render.js), so this lands precisely back on a repeat of
-       the start with no visible seam. */
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes nav-skills-scroll-y {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-50%);
-  }
-}
-
-/* ==========================================================================
-   Scroll stage — shared shell for the pinned, viewport-height sections
-   (About's staged reveal, and every .hscroll horizontal section below).
-   The section's total scrollable height comes from real elements: the
-   sticky box itself (100vh) plus one .scroll-stage__snap-marker (100vh)
-   per additional stage — no JS-computed height needed.
-   ========================================================================== */
-
-.scroll-stage {
-  position: relative;
-  /* This stage's first snap point. Deliberately on the section itself — a
-     plain, non-positioned block — rather than on .scroll-stage__sticky:
-     scroll-snap-align on a position:sticky element is unreliable across
-     browsers and reproducibly locked scrolling in place under testing. */
-  scroll-snap-align: start;
-}
-
-.scroll-stage__sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow-x: hidden; /* still clips the horizontally-sliding .hscroll__track */
-  overflow-y: auto; /* safety net: on a short/narrow screen, About's stacked
-    portrait+facts+copy can add up to more than one viewport tall — this
-    keeps the overflow reachable by scrolling in place instead of silently
-    clipping it. A no-op wherever content already fits (i.e. every hscroll
-    item, and About on wider screens). */
-  display: flex;
-  align-items: center;
-  /* No justify-content: center here — .hscroll__track is deliberately many
-     viewport-widths wide (one per item), and centering a flex child that
-     much wider than its container shifts its untransformed start position
-     left by (container - child) / 2, which then stacks with the JS-applied
-     translateX in horizontalScroll.js and throws off every calculation.
-     About's single (viewport-or-narrower) child centers itself instead,
-     via the width/margin on .about-scene. */
-}
-
-/* Invisible spacers giving each item after the first its own 100vh of
-   scrollable space (the sticky box provides the first one). Their
-   offsetTop doubles as a settle point for ui/snapScroll.js. */
-.scroll-stage__snap-marker {
-  height: 100vh;
-  scroll-snap-align: start;
-}
-
-.hscroll__label {
-  position: absolute;
-  top: clamp(5.5rem, 10vh, 7rem);
-  left: clamp(1.25rem, 4vw, 3rem);
-  z-index: 2;
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
-  color: var(--color-ink);
-}
-
-.hscroll__label-index {
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  color: var(--color-warm-soft);
-  letter-spacing: 0.1em;
-}
-
-.hscroll__label-count {
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  color: var(--color-ink-faint);
-  margin-left: 0.5rem;
-}
-
-.hscroll__track {
-  display: flex;
-  height: 100%;
-  will-change: transform;
-}
-
-.hscroll__item {
-  flex: none;
-  width: 100vw;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(2rem, 6vw, 5rem);
-  transition: opacity 0.1s linear;
-  will-change: opacity, transform;
-}
-
-/* ==========================================================================
-   Experience (horizontal slides)
-   ========================================================================== */
-
-.timeline-slide__inner {
-  position: relative;
-  max-width: 640px;
-  padding: clamp(2rem, 4vw, 3rem);
-  border-radius: var(--radius-lg);
-}
-
-.timeline-slide__logo {
-  position: absolute;
-  top: clamp(1.25rem, 3vw, 2rem);
-  right: clamp(1.25rem, 3vw, 2rem);
-  height: 48px;
-  width: 48px;
-  object-fit: contain;
-  border-radius: 8px;
-  background: #fff;
-  padding: 6px;
-}
-
-.timeline-slide__index {
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 6vw, 4rem);
-  color: var(--color-warm-soft);
-  opacity: 0.5;
-}
-
-.timeline-slide__period {
-  margin-top: 1rem;
-  font-size: 0.95rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--color-warm-soft);
-}
-
-.timeline-slide__role {
-  margin-top: 0.5rem;
-  font-size: clamp(2rem, 4.5vw, 3rem);
-  line-height: 1.15;
-}
-
-.timeline-slide__org {
-  margin-top: 0.5rem;
-  color: var(--color-ink-faint);
-  font-size: 1.1rem;
-}
-
-.timeline-slide__summary {
-  margin-top: 1.5rem;
-  color: var(--color-ink-soft);
-  font-size: 1.15rem;
-  max-width: 60ch;
-}
-
-/* ==========================================================================
-   Projects
-   ========================================================================== */
-
-.project-slide__inner {
-  display: flex;
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 3.5rem);
-  width: min(1100px, 100%);
-  padding: clamp(1.5rem, 3vw, 2.5rem);
-  border-radius: var(--radius-lg);
-  transition: border-color 0.4s var(--ease);
-}
-
-a.project-slide__inner:hover {
-  border-color: var(--color-warm);
-}
-
-.project-slide__image {
-  flex: 1 1 45%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: var(--radius-md);
-  background: rgba(0, 0, 0, 0.25);
-}
-
-.project-slide__image img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
-
-.project-slide__body {
-  flex: 1 1 55%;
-  min-width: 0;
-}
-
-.project-slide__tag {
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-warm-soft);
-}
-
-.project-slide__name {
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
-  margin-top: 0.6rem;
-}
-
-.project-slide__description {
-  margin-top: 1rem;
-  color: var(--color-ink-soft);
-  font-size: 1.1rem;
-}
-
-.project-slide__stack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-}
-
-.project-slide__stack li {
-  font-size: 0.85rem;
-  padding: 0.35rem 0.8rem;
-  border-radius: 999px;
-  background: rgba(111, 143, 219, 0.15);
-  color: var(--color-ink-soft);
-}
-
-/* ==========================================================================
-   Interests (horizontal slides)
-   ========================================================================== */
-
-.interest-slide__inner {
-  text-align: center;
-  max-width: 520px;
-  padding: clamp(2.5rem, 5vw, 4rem);
-  border-radius: var(--radius-lg);
-}
-
-.interest-slide__label {
-  font-size: clamp(2rem, 4.5vw, 3rem);
-}
-
-.interest-slide__detail {
-  margin-top: 1.25rem;
-  font-size: 1.15rem;
-  color: var(--color-ink-soft);
-}
-
-/* ==========================================================================
-   Contact
-   ========================================================================== */
-
-.section--contact {
-  scroll-snap-align: start;
-}
-
-.section--contact .contact__lead {
-  color: var(--color-ink-soft);
-  max-width: 55ch;
-  margin-bottom: 2.5rem;
-  font-size: 1.05rem;
-}
-
-.contact__grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.25rem;
-}
-
-.contact-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 1.5rem;
-  border-radius: var(--radius-md);
-  transition: transform 0.4s var(--ease), border-color 0.4s var(--ease);
-}
-
-a.contact-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--color-warm);
-}
-
-.contact-card__label {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-ink-faint);
-}
-
-.contact-card__value {
-  font-size: 0.98rem;
-  word-break: break-word;
-}
-
-/* ==========================================================================
-   Footer
-   ========================================================================== */
-
-.footer {
-  padding: 2.5rem clamp(1.25rem, 4vw, 3rem) 3rem;
-  text-align: center;
-  color: var(--color-ink-faint);
-  font-size: 0.85rem;
-}
-
-/* ==========================================================================
-   Responsive
-   ========================================================================== */
-
+/* Site layout on top of the design system (tokens.css + components.css).
+   Components keep their design-system class names; this file only places them. */
+
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { overflow-x: hidden; }
+img { max-width: 100%; }
+button { font: inherit; }
+
+.wrap { width: 100%; max-width: calc(1120px + 2 * clamp(20px, 5vw, 64px)); margin-inline: auto; padding-inline: clamp(20px, 5vw, 64px); }
+.section { padding-block: var(--space-10) 0; display: grid; gap: var(--space-7); }
+
+/* Without JS (or before it runs) nothing hides. */
+html:not(.js) .reveal { opacity: 1; transform: none; }
+
+.skip { position: absolute; left: var(--space-4); top: -60px; z-index: 50; padding: var(--space-2) var(--space-4); background: var(--blue); color: var(--on-blue); border-radius: var(--radius-sm); }
+.skip:focus { top: var(--space-4); }
+
+/* Theme-specific images */
+img.only-dark { display: none; }
+[data-theme="dark"] img.only-light { display: none; }
+[data-theme="dark"] img.only-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) img.only-light { display: none; }
+  :root:not([data-theme="light"]) img.only-dark { display: block; }
+}
+
+/* ---------- Nav ---------- */
+.nav { position: sticky; top: 0; z-index: 20; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); border-bottom: 1px solid transparent; }
+.nav--scrolled { border-bottom-color: var(--line); }
+.nav__theme { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: var(--radius-full); background: transparent; cursor: pointer; transition: border-color var(--dur-fast) var(--ease); }
+.nav__theme:hover { border-color: var(--blue); }
+.nav__theme-dot { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); border: 1.5px solid var(--ink); }
+.nav__burger { display: none; width: 40px; height: 40px; border: 0; background: transparent; cursor: pointer; place-content: center; gap: 6px; }
+.nav__burger span { display: block; width: 22px; height: 1.5px; background: var(--ink); transition: transform var(--dur) var(--ease); }
+.nav--open .nav__burger span:first-child { transform: translateY(3.75px) rotate(45deg); }
+.nav--open .nav__burger span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+
+/* ---------- Hero: copy on the left, the map filling the right side to the window edge ---------- */
+.hero { padding: 0; display: block; overflow: hidden; }
+.hero__inner { min-height: calc(100svh - 72px); display: grid; grid-template-rows: 1fr auto; }
+.hero__top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: stretch; gap: var(--space-6); min-height: 520px; }
+.hero__copy { align-self: center; padding-block: var(--space-8); position: relative; z-index: 1; }
+.hero__name { white-space: nowrap; font-size: clamp(56px, 7.4vw, 112px); }
+/* The Urdu signature, in the terracotta accent, writes itself right to left once the page loads. */
+.hero__signature { margin-top: var(--space-2); text-align: left; font-size: clamp(34px, 3.4vw, 46px); line-height: 1.9; color: var(--accent); }
+.js .hero__signature { clip-path: inset(-30% -4% -30% 100%); animation: sign 1.8s cubic-bezier(.45, .05, .35, 1) .5s forwards; }
+@keyframes sign { to { clip-path: inset(-30% -4% -30% 0); } }
+@media (prefers-reduced-motion: reduce) { .js .hero__signature { animation: none; clip-path: none; } }
+
+/* Map marks: the years along the trail, pinned to the map by the scene (topoMap.js), each fading in as
+   the line reaches it. */
+.topo__marks { position: absolute; inset: 0; pointer-events: none; }
+.topo__marks > * { position: absolute; left: 0; top: 0; will-change: transform; opacity: 0; transition: opacity .6s var(--ease); }
+.topo__marks > .is-on { opacity: 1; }
+.topo__label { font: 600 12px/16px var(--font-text); letter-spacing: .08em; color: var(--ink-2); white-space: nowrap; margin: -8px 0 0 14px; font-variant-numeric: tabular-nums; }
+.topo__dot { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; border: 2px solid var(--blue); background: var(--surface); }
+.topo--off .topo__marks { display: none; }
+.hero__stage { position: relative; margin: 0 calc(-1 * clamp(20px, 5vw, 64px) - max(0px, (100vw - 1120px - 2 * clamp(20px, 5vw, 64px)) / 2)) 0 0; min-height: 0; }
+.hero__stage .topo__canvas { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+/* Soft edges, so the map dissolves into the page instead of stopping at a box */
+.hero__stage { -webkit-mask-image: linear-gradient(to right, transparent, #000 16%), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 16%), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
+.topo--off .topo__canvas { display: none; }
+.hero__facts { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; border-top: 1px solid var(--line); margin-bottom: var(--space-6); }
+.hero__facts > div { padding: var(--space-4) var(--space-4) 0 0; }
+.hero__facts > div + div { padding-left: var(--space-4); border-left: 1px solid var(--line); }
+.hero__facts dt { font-size: 13px; line-height: 20px; color: var(--ink-3); }
+.hero__facts dd { margin-top: var(--space-1); font-size: 15px; line-height: 22px; font-weight: 500; color: var(--ink); }
+
+/* ---------- Showcase: intro on top, then the live atomSphere house taking a full screen ---------- */
+.showcase { margin-top: var(--space-9); padding: var(--space-9) 0 0; display: grid; gap: var(--space-8); }
+.showcase__inner { display: grid; gap: var(--space-7); }
+.showcase__title { font-size: clamp(44px, 7vw, 64px); line-height: 1.06; }
+.showcase__sub { color: var(--ink-3); }
+.showcase .eyebrow { display: inline-flex; align-items: center; gap: var(--space-2); }
+.showcase__stage { position: relative; height: calc(100svh - 72px); min-height: 520px; margin: 0; }
+.showcase__frame { position: absolute; inset: 0; aspect-ratio: auto; min-height: 0; border: 0; border-radius: 0; }
+.showcase__poster { object-position: right center; }
+/* The note: the intro's own surface carrying on down into the house as a soft blob from the left edge.
+   No border, no shadow, no hard corners: concave fillets melt it into the intro above and the page edge
+   below. The round button on its edge tucks it away (leaving a small nub) and brings it back. */
+.showcase__note {
+  --blob: var(--surface-2); --fillet: 44px;
+  position: absolute; z-index: 3; left: 0; top: 0;
+  width: min(480px, 44vw); padding: var(--space-7) var(--space-9) var(--space-8) clamp(20px, 5vw, 64px);
+  background: var(--blob); border-radius: 0 0 220px 0 / 0 0 170px 0;
+  transition: transform .6s cubic-bezier(.65, 0, .35, 1);
+}
+.showcase__note::before, .showcase__note::after { content: ''; position: absolute; width: var(--fillet); height: var(--fillet); pointer-events: none; }
+.showcase__note::before { top: 0; left: 100%; background: radial-gradient(circle at 100% 100%, transparent calc(var(--fillet) - .5px), var(--blob) var(--fillet)); }
+.showcase__note::after { top: 100%; left: 0; background: radial-gradient(circle at 100% 100%, transparent calc(var(--fillet) - .5px), var(--blob) var(--fillet)); }
+.showcase__note-body { display: grid; gap: var(--space-3); max-width: 340px; transition: opacity .35s var(--ease); }
+.showcase__note-kicker { margin: 0; font: 600 12px/18px var(--font-text); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.showcase__note-title { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 34px; color: var(--ink); }
+.showcase__note-text { margin: 0; font-size: 16px; line-height: 24px; color: var(--ink-2); }
+.showcase__note-cta { justify-self: start; margin-top: var(--space-2); }
+.showcase__toggle {
+  position: absolute; right: 18%; bottom: -18px; width: 40px; height: 40px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: var(--blue-soft); color: var(--blue); cursor: pointer;
+  font: 400 24px/1 var(--font-text); transition: color var(--dur-fast) var(--ease), transform .6s cubic-bezier(.65, 0, .35, 1);
+}
+.showcase__toggle:hover { background: var(--blue); color: var(--on-blue); }
+.showcase__toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.showcase__toggle span { display: block; transition: transform .6s cubic-bezier(.65, 0, .35, 1); }
+/* Tucked away: the blob slides into the left edge, leaving a round nub with the button on it. */
+.showcase__note.is-folded { transform: translateX(calc(-100% + 56px)); }
+.showcase__note.is-folded .showcase__note-body { opacity: 0; pointer-events: none; }
+.showcase__note.is-folded .showcase__toggle { right: 8px; }
+.showcase__note.is-folded .showcase__toggle span { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .showcase__note, .showcase__toggle, .showcase__toggle span, .showcase__note-body { transition: none; } }
+
+/* ---------- Experience ---------- */
+.exp__logo { background: #fff; padding: 2px; }   /* logos keep their own colours in both themes */
+.exp__logo--blank { background: var(--surface-3); padding: 0; }
+.exp__metric:empty { display: none; }
+
+/* In focus on scroll (interactions.js: initFocusLists). The entry at the middle of the screen is full
+   strength with a terracotta marker; the others step back. Hovering always brings an entry forward. */
+.exp-list > .is-in, .project-grid > .is-in { transition: opacity .45s var(--ease), transform var(--dur-slow) var(--ease); transition-delay: 0s; }
+.has-focus > .is-in:not(.is-focus):not(:hover):not(:focus-visible) { opacity: .38; }
+.exp { position: relative; }
+.exp::before { content: ''; position: absolute; left: calc(-1 * var(--space-5)); top: var(--space-6); bottom: var(--space-6); width: 3px; border-radius: 2px; background: var(--accent); scale: 1 0; transform-origin: top; transition: scale .5s var(--ease); }
+.exp.is-focus::before { scale: 1 1; }
+.exp__role { transition: color .45s var(--ease); }
+.exp.is-focus .exp__role { color: var(--blue); }
+.project__media { outline: 2px solid transparent; outline-offset: 4px; transition: outline-color .45s var(--ease); }
+.project.is-focus .project__media { outline-color: var(--accent); }
+.project.is-focus .project__media img { transform: scale(1.03); }
+.project.is-focus .project__name::after { transform: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .exp-list > .is-in, .project-grid > .is-in, .exp::before, .project__media, .exp__role { transition: none; }
+  .project.is-focus .project__media img { transform: none; }
+}
+
+/* ---------- Projects ---------- */
+.project-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-8) var(--space-6); }
+.project-grid > .project:first-child { grid-column: 1 / -1; }   /* the lead project runs full width */
+.project-grid > .project:first-child .project__media { aspect-ratio: 2 / 1; }
+.project-grid > .project:first-child .project__media img { object-position: center; }
+.project__media--logo { display: grid; place-items: center; }
+.project__media--logo img { width: 56%; height: auto; object-fit: contain; object-position: center; }
+.project:hover .project__media--logo img { transform: none; }
+
+/* ---------- About ---------- */
+.about { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: var(--space-8); }
+.about__portrait { aspect-ratio: 3 / 4; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-3); }
+.about__portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.about__body { display: grid; gap: var(--space-6); }
+.about__lines { display: grid; gap: var(--space-2); font-size: 21px; line-height: 32px; color: var(--ink-2); }
+.about__lines p:first-child { color: var(--ink); }
+.facts dd { display: flex; align-items: center; gap: var(--space-3); }
+.facts__badge { width: 40px; height: 40px; }
+
+/* ---------- Gallery ---------- */
+/* The title floats over the top of the photos instead of sitting on its own band above them,
+   so when the page settles here the photos fill the whole screen. A soft fade keeps it readable. */
+.gallery { margin-top: var(--space-10); padding: 0; gap: 0; position: relative; }
+.gallery .eyebrow { width: fit-content; }
+.gallery__head { position: absolute; z-index: 20; top: 0; left: 0; right: 0; padding-top: var(--space-7); pointer-events: none; }
+.gallery::before { content: ''; position: absolute; z-index: 19; top: 0; left: 0; right: 0; height: 280px; pointer-events: none; background: linear-gradient(to bottom, rgba(5, 7, 15, .55), rgba(5, 7, 15, 0)); }
+.gallery__title { color: #fff; }
+
+/* ---------- Interests ---------- */
+.interest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+
+/* ---------- Contact + footer ---------- */
+#contact .section-head__intro { font-size: 21px; line-height: 32px; }
+.footer { padding-block: var(--space-10) var(--space-7); display: grid; gap: var(--space-5); }
+.footer__row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+
+/* On desktop (mouse or trackpad) src/ui/smoothScroll.js moves one section per swipe, gliding with Lenis,
+   so the browser's own smooth scrolling and snapping step aside. */
+html.lenis { scroll-behavior: auto; scroll-snap-type: none; }
+
+/* ---------- One screen per section (desktop) ----------
+   Fallback when Lenis isn't running: plain CSS scroll snapping. "proximity": when you stop near a section
+   (hero, atomSphere intro, the live house, each section, gallery title, gallery) the browser settles the
+   page on it. Sections taller than the window (Experience, Projects) scroll freely. */
+@media (min-width: 861px) and (min-height: 620px) {
+  html:not(.lenis) { scroll-snap-type: y proximity; }
+  html { scroll-padding-top: 72px; }
+  .hero, .showcase, .showcase__stage, .section, .gallery, .pano { scroll-snap-align: start; }
+  .footer { scroll-snap-align: end; }
+  .section { min-height: calc(100svh - 72px); align-content: center; padding-block: var(--space-9); }
+  .gallery { margin-top: 0; }
+  .pano { height: calc(100svh - 72px); }
+}
+
+/* Phones and tablets: native scrolling with gentle snapping. The page settles on the hero, the atomSphere
+   intro, the live house and each photo, but only when you stop near one, never mid-swipe. */
 @media (max-width: 860px) {
-  .contact__grid {
-    grid-template-columns: 1fr;
-  }
-
-  /* About stops being a pinned, scroll-driven reveal here (see
-     aboutScene.js, which skips its whole scroll-stage setup below this
-     breakpoint) and becomes a plain static card instead: the "big
-     portrait shrinking into place while panels fade in" animation relied
-     on several separately-transformed, partly absolutely-positioned
-     pieces staying in sync, which just read as jerky and unanchored on an
-     actual phone instead of polished. A normal stacked layout that
-     scrolls past like any other content sidesteps that entirely — and
-     since it's no longer squeezed into a fixed 100vh-per-stage box, text
-     can be sized for comfortable reading instead of fighting for space. */
-  #about.scroll-stage {
-    height: auto;
-  }
-
-  #about .scroll-stage__sticky {
-    position: static;
-    height: auto;
-    overflow: visible;
-    display: block;
-    padding: 4.5rem clamp(1.25rem, 4vw, 2rem) 3.5rem;
-  }
-
-  #about .scroll-stage__snap-marker {
-    display: none;
-  }
-
-  .about-scene {
-    grid-template-columns: 1fr;
-    row-gap: 1.1rem;
-    text-align: center;
-    width: 100%;
-  }
-
-  /* Both dropped on mobile entirely — not resized, not repositioned, not
-     "de-animated", just removed from the page. Both only existed to serve
-     the desktop "big portrait + greeting" scroll intro, which doesn't
-     exist on mobile any more (aboutScene.js skips its whole setup below
-     this breakpoint): without that intro, a photo and a floating "Hey!"
-     with nothing to introduce are just clutter at the top of a small
-     screen. The !important on animation/transition is a hard guarantee,
-     not a hedge — there is no code path left that should ever animate
-     anything in this section on mobile, and this makes that true
-     regardless of what future CSS gets added near it. */
-  .about-scene__portrait,
-  .about-scene__greeting {
-    display: none !important;
-  }
-
-  .about-scene,
-  .about-scene__copy,
-  .about-scene__facts {
-    opacity: 1 !important;
-    transform: none !important;
-    animation: none !important;
-    transition: none !important;
-  }
-
-  .about-scene__copy,
-  .about-scene__facts {
-    padding: 1.1rem;
-  }
-
-  .about-scene__copy p {
-    font-size: 0.92rem;
-    line-height: 1.55;
-  }
-
-  .about-scene__copy p + p {
-    margin-top: 0.75rem;
-  }
-
-  .about__facts li {
-    padding: 0.6rem 0;
-    font-size: 0.88rem;
-  }
-
-  .about__facts-cert img {
-    height: 44px;
-    width: 44px;
-  }
-
-  /* Experience/Projects/Interests stop being pinned, horizontally-dragged
-     sections here too (see horizontalScroll.js, which skips its setup
-     below this breakpoint) — same call as About, and for the same reason:
-     sliding a full-viewport card sideways in response to a vertical touch
-     scroll read as flickery and unresponsive on an actual phone, not like
-     scrolling at all, and you had to fight it by dragging each card
-     directly. A plain vertical list, scrolled normally, has none of that:
-     nothing is pinned, nothing waits on scroll math, everything is just
-     there in document flow. */
-  .hscroll.scroll-stage {
-    height: auto;
-  }
-
-  .hscroll .scroll-stage__sticky {
-    position: static;
-    height: auto;
-    overflow: visible;
-    display: block;
-    padding: 4.5rem clamp(1.25rem, 4vw, 2rem) 3rem;
-  }
-
-  .hscroll .scroll-stage__snap-marker {
-    display: none;
-  }
-
-  .hscroll__label {
-    position: static;
-    margin-bottom: 1.5rem;
-  }
-
-  .hscroll__label-count {
-    display: none; /* "1 / 3" means nothing once nothing pages */
-  }
-
-  .hscroll__track {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    height: auto;
-    transform: none !important;
-  }
-
-  .hscroll__item {
-    width: 100%;
-    height: auto;
-    padding: 0;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  .project-slide__inner {
-    flex-direction: column;
-    padding: 1.1rem;
-    gap: 1rem;
-  }
-
-  .project-slide__body {
-    flex: none;
-  }
-
-  .project-slide__image {
-    /* In the mobile column layout, the base flex:1 1 45% (a main-axis, i.e.
-       height, basis once stacked) fights the aspect-ratio for control of
-       the image's height. Pinning to the full width and letting
-       aspect-ratio (inherited from the base rule) derive the height keeps
-       it proportional instead of stretched or clipped. */
-    flex: none;
-    width: 100%;
-  }
-
-  .project-slide__name {
-    font-size: 1.5rem;
-  }
-
-  .project-slide__description {
-    font-size: 0.92rem;
-    margin-top: 0.75rem;
-  }
-
-  .project-slide__stack {
-    margin-top: 1rem;
-  }
-
-  .timeline-slide__inner {
-    padding: 1.25rem;
-  }
-
-  .timeline-slide__logo {
-    top: 1rem;
-    right: 1rem;
-    height: 36px;
-    width: 36px;
-  }
-
-  .timeline-slide__index {
-    font-size: 2rem;
-  }
-
-  .timeline-slide__role {
-    font-size: 1.6rem;
-  }
-
-  .timeline-slide__summary {
-    font-size: 0.95rem;
-    margin-top: 1rem;
-  }
-
-  .interest-slide__inner {
-    padding: 1.75rem;
-  }
-
-  .interest-slide__label {
-    font-size: 1.7rem;
-  }
-
-  .interest-slide__detail {
-    font-size: 0.95rem;
-  }
-
-  /* One thin vertical bar, not a wide text drawer. This is the real
-     drawer container now (on desktop it's display: contents — see its
-     base rule — so this only takes effect here). nav__links and
-     nav__skills are its flex children: nav__links takes only the height
-     its icons actually need (flex: none), and nav__skills gets whatever's
-     left (flex: 1). That's what makes the split impossible to overlap,
-     unlike two independently-positioned elements each guessing a
-     percentage of the screen that only happens to fit some heights. */
-  .nav__mobile-panel {
-    display: flex;
-    flex-direction: column;
-    position: fixed;
-    top: 0;
-    right: 0;
-    height: 100vh;
-    width: 4.5rem;
-    background: rgba(9, 13, 28, 0.96);
-    backdrop-filter: blur(var(--panel-blur));
-    -webkit-backdrop-filter: blur(var(--panel-blur));
-    transform: translateX(100%);
-    transition: transform 0.4s var(--ease);
-    border-left: 1px solid var(--panel-border);
-  }
-
-  .nav--open .nav__mobile-panel {
-    transform: translateX(0);
-  }
-
-  .nav__links {
-    flex: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.6rem;
-    padding: 5rem 0 1.5rem;
-    margin: 0;
-    width: 100%;
-  }
-
-  .nav__links a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
-    padding-bottom: 0;
-  }
-
-  .nav__links a::after {
-    display: none;
-  }
-
-  .nav__link-icon {
-    display: block;
-    width: 22px;
-    height: 22px;
-  }
-
-  .nav__link-text {
-    font-size: 0.62rem;
-    letter-spacing: 0.02em;
-  }
-
-  .nav__skills {
-    flex: 1;
-    min-height: 0; /* lets it shrink below its content size instead of
-      overflowing the panel if the icons above ever need more room */
-    width: 100%;
-    -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 100%);
-    mask-image: linear-gradient(180deg, transparent, #000 12%, #000 100%);
-  }
-
-  .nav__skills-track {
-    flex-direction: column;
-    align-items: center;
-    gap: 1.6rem;
-    width: 100%;
-    height: max-content;
-    padding: 1.5rem 0;
-    animation-name: nav-skills-scroll-y;
-    animation-duration: 20s;
-  }
-
-  .nav__burger {
-    display: flex;
-  }
-
-  .nav--open .nav__burger span:nth-child(1) {
-    transform: translateY(7px) rotate(45deg);
-  }
-
-  .nav--open .nav__burger span:nth-child(2) {
-    opacity: 0;
-  }
-
-  .nav--open .nav__burger span:nth-child(3) {
-    transform: translateY(-7px) rotate(-45deg);
-  }
+  html { scroll-snap-type: y proximity; scroll-padding-top: 72px; }
+  .hero, .showcase, .showcase__stage, .pano__item { scroll-snap-align: start; }
 }
 
-@media (max-width: 560px) {
-  .contact__grid {
-    grid-template-columns: 1fr 1fr;
-  }
+/* ---------- Small screens ---------- */
+@media (max-width: 860px) {
+  .section { padding-block: var(--space-9) 0; gap: var(--space-6); }
+  .nav { gap: var(--space-3); }
+  .nav__theme { margin-left: auto; }
+  .nav__burger { display: grid; }
+  .nav__links { position: fixed; inset: 72px 0 auto 0; margin: 0; display: grid; gap: var(--space-2); padding: var(--space-5) clamp(20px, 5vw, 64px) var(--space-7); background: var(--surface); border-bottom: 1px solid var(--line); transform: translateY(-8px); opacity: 0; visibility: hidden; transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility var(--dur); }
+  .nav--open .nav__links { opacity: 1; transform: none; visibility: visible; }
+  .nav__links a { font-family: var(--font-display); font-size: 36px; line-height: 48px; color: var(--ink); }
+  .nav__links a::after { display: none; }
+  .hero__inner { min-height: 0; }
+  .hero__top { grid-template-columns: 1fr; min-height: 0; gap: 0; }
+  .hero__copy { padding-block: var(--space-7) 0; }
+  .hero__stage { margin: 0 calc(-1 * clamp(20px, 5vw, 64px)); height: 92vw; max-height: 520px; }
+  .hero__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-4); }
+  .hero__stage { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); }
+  .hero__facts > div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .exp::before { left: -12px; }
+  /* Phones: the house still gets (most of) a screen; the note shrinks to fit the top corner. */
+  .showcase { margin-top: var(--space-6); padding-top: var(--space-8); gap: var(--space-7); }
+  .showcase__stage { height: 82svh; min-height: 460px; }
+  .showcase__note { --fillet: 28px; width: min(320px, 84vw); padding: var(--space-5) var(--space-7) var(--space-6) 20px; border-radius: 0 0 140px 0 / 0 0 110px 0; }
+  .showcase__note-title { font-size: 21px; line-height: 27px; }
+  .showcase__note-text { font-size: 14px; line-height: 20px; }
+  .showcase__note-cta { padding-block: 8px; font-size: 14px; }
+  .showcase__note.is-folded { transform: translateX(calc(-100% + 48px)); }
+  .project-grid, .interest-grid { grid-template-columns: 1fr; }
+  .about { grid-template-columns: 1fr; }
+  .about__portrait { max-width: 420px; }
+  .contact__value { font-size: 24px; line-height: 30px; }
 }
