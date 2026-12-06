@@ -201,6 +201,8 @@ img.only-dark { display: none; }
 /* ---------- Contact + footer ---------- */
 #contact .section-head__intro { font-size: 21px; line-height: 32px; }
 .footer { padding-block: var(--space-10) var(--space-7); display: grid; gap: var(--space-5); }
+/* The calligraphy logo again, signing off the page */
+.footer__logo { display: block; height: 88px; aspect-ratio: 1103 / 1377; background: var(--blue); -webkit-mask: url(/hasham-logo.svg) center / contain no-repeat; mask: url(/hasham-logo.svg) center / contain no-repeat; }
 .footer__row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 
 /* On desktop (mouse or trackpad) src/ui/smoothScroll.js moves one section per swipe, gliding with Lenis,
