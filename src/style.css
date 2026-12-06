@@ -43,8 +43,9 @@ img.only-dark { display: none; }
 .hero__copy { align-self: center; padding-block: var(--space-8); position: relative; z-index: 1; }
 .hero__name { white-space: nowrap; font-size: clamp(56px, 7.4vw, 112px); }
 /* The Urdu signature, in the terracotta accent, writes itself right to left once the page loads. */
-.hero__signature { margin-top: var(--space-2); text-align: left; font-size: clamp(34px, 3.4vw, 46px); line-height: 1.9; color: var(--accent); }
-.js .hero__signature { clip-path: inset(-30% -4% -30% 100%); animation: sign 1.8s cubic-bezier(.45, .05, .35, 1) .5s forwards; }
+.hero__signature { margin-top: var(--space-4); color: var(--accent); }
+.hero__signature .signature__name { height: clamp(52px, 5vw, 70px); }
+.js .hero__signature { width: fit-content; clip-path: inset(-30% -4% -30% 100%); animation: sign 1.8s cubic-bezier(.45, .05, .35, 1) .5s forwards; }
 @keyframes sign { to { clip-path: inset(-30% -4% -30% 0); } }
 @media (prefers-reduced-motion: reduce) { .js .hero__signature { animation: none; clip-path: none; } }
 
