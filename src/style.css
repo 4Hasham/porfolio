@@ -28,6 +28,9 @@ img.only-dark { display: none; }
 /* ---------- Nav ---------- */
 .nav { position: sticky; top: 0; z-index: 20; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); border-bottom: 1px solid transparent; }
 .nav--scrolled { border-bottom-color: var(--line); }
+/* At the top of the page the bar is part of the hero: no background of its own, so the hero's light
+   runs up behind it. It gets its surface back once the page scrolls (or the menu opens). */
+.nav:not(.nav--scrolled):not(.nav--open) { background: transparent; }
 .nav__theme { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: var(--radius-full); background: transparent; cursor: pointer; transition: border-color var(--dur-fast) var(--ease); }
 .nav__theme:hover { border-color: var(--blue); }
 .nav__theme-dot { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); border: 1.5px solid var(--ink); }
@@ -37,7 +40,15 @@ img.only-dark { display: none; }
 .nav--open .nav__burger span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
 
 /* ---------- Hero: copy on the left, the map filling the right side to the window edge ---------- */
-.hero { padding: 0; display: block; overflow: hidden; }
+.hero { padding: 72px 0 0; margin-top: -72px; display: block; overflow: hidden; position: relative; isolation: isolate; }   /* slides up under the bar */
+/* Sunlight across the hero: one wash of light from the sun's side of the sky, where the sun is over
+   Islamabad right now (topoMap.js sets the variables). The terrain only adds relief on top of it. */
+.hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(var(--sun-angle, 180deg),
+    color-mix(in srgb, var(--sun-color, #fff0d6) var(--sun-strength, 0%), transparent) 0%, transparent 85%);
+  transition: background 2s var(--ease);
+}
 .hero__inner { min-height: calc(100svh - 72px); display: grid; grid-template-rows: 1fr auto; }
 .hero__top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: stretch; gap: var(--space-6); min-height: 520px; }
 .hero__copy { align-self: center; padding-block: var(--space-8); position: relative; z-index: 1; }
