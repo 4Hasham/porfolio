@@ -53,7 +53,7 @@ export const timeline = [
   },
   {
     role: 'Lead Technical Consultant',
-    org: 'CESVI Pakistan · PDMA Sindh',
+    org: 'CESVI Pakistan, for PDMA Sindh',
     period: 'Oct 2025 to Jan 2026',
     summary:
       'Rebuilt Sindh’s disaster management system. Automated the data pipelines. Escalation point for the emergency ops centre.',
@@ -91,7 +91,7 @@ export const showcase = {
   lead: ['Send a floorplan.', 'Get a house you can walk through.'],
   sub: 'Real size. Floor by floor. One link on WhatsApp.',
   url: 'https://atomsphere.app',
-  role: 'Founder and sole developer · 2025 to now',
+  role: 'Founder and sole developer, 2025 to now',
   embed: {
     src: 'https://atomsphere.app/p/VNiTZtH1V6d4O9zzJeAiow',
     title: '2 Storey House in 3D',
@@ -111,7 +111,7 @@ export const showcase = {
 export const projects = [
   {
     name: 'atomSphere',
-    tag: 'Own product · Founder and sole developer',
+    tag: 'Own product, founder and sole developer',
     description: 'Floorplan in. Walkable 3D house out. AI reads the plan and stages the rooms.',
     stack: ['React Three Fiber', 'AWS Lambda', 'DynamoDB', 'Modal', 'Hunyuan3D'],
     image: '/images/atomsphere.jpg',
@@ -119,7 +119,7 @@ export const projects = [
   },
   {
     name: 'PMD Weather Portal',
-    tag: 'WeatherWalay · Backend lead',
+    tag: 'Backend lead at WeatherWalay',
     description: '50+ years of national weather records. One portal.',
     stack: ['NestJS', 'AWS Lambda', 'ECS Fargate', 'MongoDB'],
     image: '/images/pmd-hub.png',
@@ -127,7 +127,7 @@ export const projects = [
   },
   {
     name: 'Candlin',
-    tag: 'Client · Sole developer and architect',
+    tag: 'Client work, sole developer and architect',
     description: 'Property listings and leads. Stripe, Zoopla, n8n, AWS.',
     stack: ['NestJS', 'Stripe', 'n8n', 'AWS'],
     image: '/images/candlin.png',
@@ -135,7 +135,7 @@ export const projects = [
   },
   {
     name: 'Broadsheet',
-    tag: 'Own product · Founder',
+    tag: 'Own product, founder',
     description: 'A Next.js and Sanity starter for publishers. Ship the paper, not the plumbing.',
     stack: ['Next.js 16', 'Sanity'],
     image: '/images/logo_light.png',   // red wordmark, for light backgrounds
@@ -145,7 +145,7 @@ export const projects = [
   },
   {
     name: 'ESFC',
-    tag: 'Erasmus+ EU project · Sole developer',
+    tag: 'Erasmus+ EU project, sole developer',
     description: 'EU-funded platform. Architecture to launch, solo.',
     stack: ['Next.js'],
     image: '/images/esfc.png',
@@ -161,10 +161,10 @@ export const about = {
   ],
   facts: [
     { label: 'Based in', value: 'Islamabad, Pakistan' },
-    { label: 'Focus', value: 'Node.js · NestJS · AWS' },
+    { label: 'Focus', value: 'Node.js, NestJS and AWS' },
     { label: 'Certified', value: 'AWS Solutions Architect, Associate', badge: '/images/aws-certified-solutions-architect-associate.png' },
     { label: 'Personality', value: 'INFP' },
-    { label: 'Off duty', value: 'Bikes · cricket · UFC' },
+    { label: 'Off duty', value: 'Bikes, cricket and UFC' },
   ],
   portrait: {
     src: '/images/hasham_portrait_deosai.jpeg',

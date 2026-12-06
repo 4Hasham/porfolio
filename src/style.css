@@ -28,6 +28,9 @@ img.only-dark { display: none; }
 /* ---------- Nav ---------- */
 .nav { position: sticky; top: 0; z-index: 20; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); border-bottom: 1px solid transparent; }
 .nav--scrolled { border-bottom-color: var(--line); }
+/* At the top of the page the bar is part of the hero: no background of its own, so the hero's light
+   runs up behind it. It gets its surface back once the page scrolls (or the menu opens). */
+.nav:not(.nav--scrolled):not(.nav--open) { background: transparent; }
 .nav__theme { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: var(--radius-full); background: transparent; cursor: pointer; transition: border-color var(--dur-fast) var(--ease); }
 .nav__theme:hover { border-color: var(--blue); }
 .nav__theme-dot { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); border: 1.5px solid var(--ink); }
@@ -37,14 +40,23 @@ img.only-dark { display: none; }
 .nav--open .nav__burger span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
 
 /* ---------- Hero: copy on the left, the map filling the right side to the window edge ---------- */
-.hero { padding: 0; display: block; overflow: hidden; }
+.hero { padding: 72px 0 0; margin-top: -72px; display: block; overflow: hidden; position: relative; isolation: isolate; }   /* slides up under the bar */
+/* Sunlight across the hero: one wash of light from the sun's side of the sky, where the sun is over
+   Islamabad right now (topoMap.js sets the variables). The terrain only adds relief on top of it. */
+.hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(var(--sun-angle, 180deg),
+    color-mix(in srgb, var(--sun-color, #fff0d6) var(--sun-strength, 0%), transparent) 0%, transparent 85%);
+  transition: background 2s var(--ease);
+}
 .hero__inner { min-height: calc(100svh - 72px); display: grid; grid-template-rows: 1fr auto; }
 .hero__top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: stretch; gap: var(--space-6); min-height: 520px; }
 .hero__copy { align-self: center; padding-block: var(--space-8); position: relative; z-index: 1; }
 .hero__name { white-space: nowrap; font-size: clamp(56px, 7.4vw, 112px); }
 /* The Urdu signature, in the terracotta accent, writes itself right to left once the page loads. */
-.hero__signature { margin-top: var(--space-2); text-align: left; font-size: clamp(34px, 3.4vw, 46px); line-height: 1.9; color: var(--accent); }
-.js .hero__signature { clip-path: inset(-30% -4% -30% 100%); animation: sign 1.8s cubic-bezier(.45, .05, .35, 1) .5s forwards; }
+.hero__signature { margin-top: var(--space-4); color: var(--accent); }
+.hero__signature .signature__name { height: clamp(52px, 5vw, 70px); }
+.js .hero__signature { width: fit-content; clip-path: inset(-30% -4% -30% 100%); animation: sign 1.8s cubic-bezier(.45, .05, .35, 1) .5s forwards; }
 @keyframes sign { to { clip-path: inset(-30% -4% -30% 0); } }
 @media (prefers-reduced-motion: reduce) { .js .hero__signature { animation: none; clip-path: none; } }
 
@@ -200,6 +212,8 @@ img.only-dark { display: none; }
 /* ---------- Contact + footer ---------- */
 #contact .section-head__intro { font-size: 21px; line-height: 32px; }
 .footer { padding-block: var(--space-10) var(--space-7); display: grid; gap: var(--space-5); }
+/* The calligraphy logo again, signing off the page */
+.footer__logo { display: block; height: 88px; aspect-ratio: 1103 / 1377; background: var(--blue); -webkit-mask: url(/hasham-logo.svg) center / contain no-repeat; mask: url(/hasham-logo.svg) center / contain no-repeat; }
 .footer__row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 
 /* On desktop (mouse or trackpad) src/ui/smoothScroll.js moves one section per swipe, gliding with Lenis,
