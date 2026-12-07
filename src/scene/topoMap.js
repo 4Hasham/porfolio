@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { journey } from '../content.js';
-import { sunPosition } from './sun.js';
+import { sunPosition, moonPosition } from './sun.js';
 
 // Margalla contours: a stylised topographic map of the hills behind Islamabad, with the road so far
 // (content.js: journey) traced up it as a trail. Under the contour lines sits a softly shaded surface,
 // lit by where the sun really is over Islamabad right now (sun.js): morning light from the east, warm
-// low light at sunset, cool moonlight at night. Ridges cast their own shadows, worked out on the CPU
+// low light at sunset, moonlight at night from where the moon really is (by its phase), starlight when there's none. Ridges cast their own shadows, worked out on the CPU
 // once a minute (no shadow maps). The site's only Three.js scene: four draw calls, paused when off
 // screen, 30 fps once the trail has drawn, one still frame under prefers-reduced-motion. If frames are
 // slow, it quietly drops the surface and keeps the lines.
@@ -111,8 +111,12 @@ export function initTopoMap(canvas, marks) {
     const { az, alt } = sunPosition(now());
     canvas.dataset.sun = `${Math.round(az * 57.3)} ${Math.round(alt * 57.3)}`;
     const night = alt < -0.04;
-    // At night the moon takes over: softer, cooler, from high in the south-west.
-    const a = night ? 3.9 : az, h = night ? 0.75 : Math.max(alt, 0.02);
+    // At night the real moon takes over, as bright as its phase allows. With no moon up (or a new
+    // moon), the hills keep a soft starlight from high in the south, so night never looks switched off.
+    const moon = night ? moonPosition(now()) : null;
+    const moonUp = !!moon && moon.alt > 0.03 && moon.lit > 0.08;
+    const glow = night ? (moonUp ? 0.4 + 0.6 * moon.lit * Math.min(1, moon.alt / 0.5) : 0.3) : 1;   // how bright the night is
+    const a = night ? (moonUp ? moon.az : Math.PI) : az, h = night ? (moonUp ? Math.max(moon.alt, 0.05) : 1.05) : Math.max(alt, 0.02);
     const dir = new THREE.Vector3(Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h)).normalize();
     const nrm = sGeo.getAttribute('normal'), pos = sGeo.getAttribute('position');
     const steps = small ? 22 : 36, reach = 0.9;
@@ -131,7 +135,7 @@ export function initTopoMap(canvas, marks) {
       light[k] = 0.5 + 0.5 * Math.min(1, lam * 1.6) * lit - (1 - lit) * 0.18 - (lam < 0.12 ? (0.12 - lam) * 1.5 : 0);
     }
     sGeo.getAttribute('light').needsUpdate = true;
-    sunState = { night, alt, az };
+    sunState = { night, alt, az, glow, moonUp, lightAz: a, lightAlt: h };
     paint();
   }
 
@@ -160,27 +164,31 @@ export function initTopoMap(canvas, marks) {
     routeMat.color = col('--blue', '#1d3fa8'); rider.material.color = col('--accent', '#c4532d');
     const bg = col('--surface', '#fbfcfe'), ink = col('--ink', '#141a2e'), blue = col('--blue', '#1d3fa8');
     const dark = bg.r + bg.g + bg.b < 1.2;
-    const s = sunState || { night: false, alt: 0.6, az: Math.PI };
+    const s = sunState || { night: false, alt: 0.6, az: Math.PI, glow: 1, moonUp: false, lightAz: Math.PI, lightAlt: 0.6 };
     const warmth = s.night ? 0 : Math.max(0, 1 - s.alt / 0.35);           // 1 at sunrise/sunset, 0 by mid-morning
     // One light. Its colour: warm when the sun is low, soft white at midday, cool moonlight at night.
-    const sun = s.night ? new THREE.Color('#9fb2f0') : new THREE.Color('#f6a35a').lerp(new THREE.Color('#fff0d6'), 1 - warmth);
+    const sun = s.night ? new THREE.Color('#8ea7f2') : new THREE.Color('#f6a35a').lerp(new THREE.Color('#fff0d6'), 1 - warmth);
     const shade = dark ? new THREE.Color('#000000') : ink.clone().lerp(blue, 0.55);
     surfMat.uniforms.uShade.value.copy(shade);
     surfMat.uniforms.uLit.value.copy(dark ? sun.clone().lerp(new THREE.Color('#ffffff'), 0.3) : new THREE.Color('#ffffff').lerp(sun, 0.35));
     // strengths: x = how dark shadows get, y = how bright sunlit slopes get
-    surfMat.uniforms.uBase.value.setRGB(dark ? 0.38 : (s.night ? 0.20 : 0.20), dark ? (s.night ? 0.08 : 0.14 + 0.12 * warmth) : (s.night ? 0.15 : 0.55), 0);
+    // At night: clearer relief than before, scaled by how bright the night is (moon phase and height)
+    const g = s.glow;
+    surfMat.uniforms.uBase.value.setRGB(
+      dark ? (s.night ? 0.30 + 0.12 * g : 0.38) : (s.night ? 0.16 + 0.14 * g : 0.20),
+      dark ? (s.night ? 0.08 + 0.16 * g : 0.14 + 0.12 * warmth) : (s.night ? 0.15 + 0.30 * g : 0.55), 0);
     // Carry the light into the rest of the hero: a glow from the sun's side of the sky. The viewer looks
     // north at the hills, so an eastern (morning) sun glows from the right, a western (evening) one from
     // the left, over the name.
     const hero = canvas.closest('.hero');
     if (hero) {
-      const { night, alt, az } = s;
+      const { night } = s, az = s.lightAz, alt = s.lightAlt;   // the sun by day, the moon (or stars) by night
       const high = Math.min(1, Math.max(0, alt) / 0.6);
       // The viewer faces north at the hills: an eastern sun lights from the right, a western one from
       // the left; the higher it is, the more it falls from above.
-      const hx = night ? 0.5 : -Math.sin(az) * (1 - 0.55 * high), vy = night ? 0.8 : 0.3 + 0.7 * high;
+      const hx = -Math.sin(az) * (1 - 0.55 * high), vy = 0.3 + 0.7 * high;
       const angle = (Math.atan2(hx, -vy) * 180 / Math.PI + 360) % 360;
-      const strength = night ? (dark ? 16 : 10) : (dark ? 6 + 14 * warmth : 10 + 26 * warmth);
+      const strength = night ? (dark ? 16 + 16 * s.glow : 14 + 18 * s.glow) : (dark ? 6 + 14 * warmth : 10 + 26 * warmth);
       hero.style.setProperty('--sun-angle', `${angle.toFixed(0)}deg`);
       hero.style.setProperty('--sun-color', sun.getStyle());
       hero.style.setProperty('--sun-strength', `${strength.toFixed(0)}%`);
