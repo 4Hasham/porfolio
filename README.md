@@ -43,3 +43,12 @@ Everything text-based lives in `src/content.js`. Copy rules: short and punchy, s
 ## Themes
 
 Light by default, dark follows the OS, and the round button in the nav switches manually (remembered per browser). The photo gallery always sits on the dark palette.
+
+## Short links
+
+`vercel.json` holds short addresses that forward to tagged links, so analytics can tell where
+visitors came from:
+
+- `hasham.pk/ig` → the homepage tagged `utm_source=instagram&utm_medium=social&utm_campaign=bio`
+  (the Instagram bio link). In Google Analytics: Reports → Acquisition → Traffic acquisition,
+  by Session source / medium, row `instagram / social`.
